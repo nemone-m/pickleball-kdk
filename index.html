@@ -1182,6 +1182,48 @@
             stroke: #bae6fd;
         }
 
+        /* SINGLE-LINE MOBILE HEADER */
+        .app-header {
+            padding: 12px 12px !important;
+            gap: 8px !important;
+            flex-wrap: nowrap !important;
+        }
+        .brand {
+            gap: 8px !important;
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+        }
+        .brand-badge {
+            width: 34px !important;
+            height: 34px !important;
+            flex-shrink: 0 !important;
+        }
+        .brand-title {
+            font-size: clamp(14px, 3.9vw, 17px) !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            line-height: 1.15 !important;
+            letter-spacing: -0.03em !important;
+        }
+        .app-header > .row {
+            gap: 5px !important;
+            flex-shrink: 0 !important;
+            flex-wrap: nowrap !important;
+        }
+        .header-home-btn {
+            padding: 6px 9px !important;
+            font-size: 11.5px !important;
+            gap: 3.5px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
+        }
+        .header-home-btn svg {
+            width: 13px !important;
+            height: 13px !important;
+        }
+
         /* BOTTOM NAV */
         .bottom-nav {
             position: fixed;
@@ -1556,14 +1598,16 @@
                     </div>
                 </div>
 
-                <div class="stack" style="gap:8px;">
-                    <button type="button" class="btn btn-primary btn-full" onclick="saveAndReturnHome()">
-                        <span>💾</span>
-                        <span>기록 저장 후 메인으로</span>
+                <div class="bracket-bottom-actions">
+                    <button type="button" id="rankPrimaryBtn" class="btn btn-switch-list btn-full" onclick="handleRankPrimaryBtn()">
+                        <span>경기 기록 수정 하기(관리자 권한 필요)</span>
                     </button>
-                    <button type="button" id="rankToScheduleBtn" class="btn btn-soft btn-full" onclick="switchScreen(3)" style="font-size:13px;">
-                        <span>📋</span>
-                        <span id="rankToScheduleText">대진표 및 점수 보기</span>
+                    <button type="button" id="rankToScheduleBtn" class="btn btn-dark btn-full" onclick="switchScreen(1)">
+                        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" aria-hidden="true">
+                            <path d="M3 10.5L12 3l9 7.5"/>
+                            <path d="M5.5 9.5V20h13V9.5"/>
+                        </svg>
+                        <span id="rankToScheduleText">경기 메인 목록으로 가기</span>
                     </button>
                 </div>
             </section>
@@ -2564,7 +2608,7 @@
                             <polyline points="17 21 17 13 7 13 7 21"/>
                             <polyline points="7 3 7 8 15 8"/>
                         </svg>
-                        <span>기록 임시 저장 후 메인 목록으로 가기</span>`;
+                        <span>경기 기록 임시 저장 후 메인 목록으로 가기</span>`;
                 }
                 finishBtn.onclick = finishTournament;
                 finishBtn.innerHTML = '<span>🏆</span><span>경기 종료 후 최종 순위 보기</span>';
@@ -2856,11 +2900,43 @@
             const targetGames = activeTournament.gamesPerPlayer || (activeTournament.players.length === 4 ? 3 : 4);
 
             document.getElementById('resultDateText').textContent = `${tourTitle} (1인당 상위 ${targetGames}게임 기준 집계)`;
-            const backText = document.getElementById('rankToScheduleText');
-            if (backText) {
-                backText.textContent = (activeTournament.status === 'completed' && !isAdminUnlocked)
-                    ? '대진표 및 경기 기록 보기 (열람 전용)'
-                    : '대진표 및 점수 수정하러 가기';
+            const rankPrimaryBtn = document.getElementById('rankPrimaryBtn');
+            const rankToScheduleText = document.getElementById('rankToScheduleText');
+            const isEnded = activeTournament.status === 'completed';
+            if (rankPrimaryBtn) {
+                if (isEnded) {
+                    if (isAdminUnlocked) {
+                        rankPrimaryBtn.classList.remove('is-admin-edit');
+                        rankPrimaryBtn.classList.add('is-admin-unlocked');
+                        rankPrimaryBtn.innerHTML = `
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="5" y="11" width="14" height="10" rx="2"/>
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                            </svg>
+                            <span>수정 완료 및 다시 잠그기</span>`;
+                    } else {
+                        rankPrimaryBtn.classList.remove('is-admin-unlocked');
+                        rankPrimaryBtn.classList.add('is-admin-edit');
+                        rankPrimaryBtn.innerHTML = `
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="5" y="11" width="14" height="10" rx="2"/>
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                            </svg>
+                            <span>경기 기록 수정 하기(관리자 권한 필요)</span>`;
+                    }
+                } else {
+                    rankPrimaryBtn.classList.remove('is-admin-edit', 'is-admin-unlocked');
+                    rankPrimaryBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        <span>경기 기록 임시 저장 후 메인 목록으로 가기</span>`;
+                }
+            }
+            if (rankToScheduleText) {
+                rankToScheduleText.textContent = '경기 메인 목록으로 가기';
             }
 
             if (stats.length >= 3) {
@@ -2964,6 +3040,24 @@
             persistActiveTournament();
             showToast('경기가 종료되어 열람 전용으로 잠겼습니다!');
             switchScreen(4);
+        }
+
+        function handleRankPrimaryBtn() {
+            if (!activeTournament) {
+                switchScreen(1);
+                return;
+            }
+            if (activeTournament.status === 'completed') {
+                if (isAdminUnlocked) {
+                    toggleAdminUnlock();
+                    renderLeaderboard();
+                } else {
+                    switchScreen(3);
+                    toggleAdminUnlock();
+                }
+            } else {
+                saveDraftAndGoMain();
+            }
         }
 
         function saveAndReturnHome() {
