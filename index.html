@@ -2205,14 +2205,13 @@
             }
             const target = savedTournaments.find(t => t.id === id);
             const isEnded = target && target.status === 'completed';
+            const tourName = target ? (target.title || `${target.date} KDK 경기`) : '해당 경기';
             const ok = await openModal({
-                title: isEnded ? '🔒 종료 기록 삭제 (관리자)' : '기록 삭제',
-                message: isEnded
-                    ? '종료된 경기 기록을 삭제하려면\n관리자 비밀번호를 입력해 주세요.'
-                    : '해당 경기 기록을 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.',
+                title: '🔒 경기 기록 삭제 (관리자)',
+                message: `[${tourName}] 기록을 삭제하려면\n관리자 비밀번호를 입력해 주세요.\n(삭제 후에는 복구할 수 없습니다.)`,
                 confirmText: '삭제',
                 cancelText: '취소',
-                pinMode: isEnded
+                pinMode: true
             });
             if (!ok) return;
 
@@ -2223,7 +2222,7 @@
                         body: JSON.stringify({
                             action: 'delete',
                             id,
-                            pin: isEnded ? verifiedAdminPin : ''
+                            pin: verifiedAdminPin
                         })
                     });
                 } catch (err) {
