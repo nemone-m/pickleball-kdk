@@ -1017,6 +1017,171 @@
             letter-spacing: 0.01em;
         }
 
+        .btn-switch-list {
+            background: linear-gradient(135deg, #166534, #0f5132);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 3px 10px rgba(15, 81, 50, 0.24);
+            font-weight: 800;
+        }
+        .btn-switch-list:active {
+            background: linear-gradient(135deg, #14532d, #0b3b24);
+            transform: scale(0.99);
+        }
+        .btn-switch-list svg {
+            width: 16px;
+            height: 16px;
+            stroke: #e6ff00;
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .bracket-bottom-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        /* COMPACT & COHESIVE MAIN LIST */
+        .saved-item {
+            padding: 10px 12px !important;
+            gap: 8px !important;
+            border-radius: 13px !important;
+        }
+        .saved-main {
+            gap: 4px !important;
+        }
+        .status-text {
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            padding: 4px 8px !important;
+            border-radius: 999px !important;
+            white-space: nowrap !important;
+            line-height: 1.2 !important;
+        }
+        .status-text.is-ended {
+            background: #fee2e2 !important;
+            color: #b91c1c !important;
+            border: 1.5px solid #ef4444 !important;
+        }
+        .status-text.is-playing {
+            background: #f97316 !important;
+            color: #ffffff !important;
+            border: 1.5px solid #ea580c !important;
+            box-shadow: 0 1px 4px rgba(249, 115, 22, 0.30) !important;
+        }
+        .saved-title-big {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+        }
+        .saved-date-side {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #64748b;
+            white-space: nowrap;
+        }
+        .saved-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .saved-players-meta {
+            color: #475569;
+            font-weight: 600;
+        }
+        .btn-view-match {
+            background: linear-gradient(135deg, #166534, #0f5132) !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 9px !important;
+            padding: 7px 13px !important;
+            font-size: 12.5px !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.01em !important;
+            box-shadow: 0 2px 6px rgba(15, 81, 50, 0.22) !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            line-height: 1.2 !important;
+        }
+        .btn-view-match:active {
+            background: linear-gradient(135deg, #14532d, #0b3b24) !important;
+            transform: scale(0.97);
+        }
+        .btn-trash-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #64748b;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .btn-trash-icon:hover,
+        .btn-trash-icon:active {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #dc2626;
+        }
+        .btn-trash-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            display: block;
+        }
+        .nav-btn .nav-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 22px;
+        }
+        .status-text.clickable {
+            cursor: pointer;
+        }
+        .btn-switch-list.is-admin-edit {
+            background: linear-gradient(135deg, #c2410c, #9a3412);
+            box-shadow: 0 3px 10px rgba(194, 65, 12, 0.25);
+        }
+        .btn-switch-list.is-admin-edit svg {
+            stroke: #fed7aa;
+        }
+        .btn-switch-list.is-admin-unlocked {
+            background: linear-gradient(135deg, #0369a1, #075985);
+            box-shadow: 0 3px 10px rgba(3, 105, 161, 0.25);
+        }
+        .btn-switch-list.is-admin-unlocked svg {
+            stroke: #bae6fd;
+        }
+
         /* BOTTOM NAV */
         .bottom-nav {
             position: fixed;
@@ -1339,10 +1504,20 @@
                     </div>
                 </div>
 
-                <button type="button" id="finishTourBtn" class="btn btn-dark btn-full" onclick="finishTournament()" style="margin-top:4px;">
-                    <span>🏆</span>
-                    <span>경기 종료 및 최종 순위 보기</span>
-                </button>
+                <div class="bracket-bottom-actions">
+                    <button type="button" id="otherMatchesBtn" class="btn btn-switch-list btn-full" onclick="saveDraftAndGoMain()">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        <span>임시 저장 후 메인으로 가기</span>
+                    </button>
+                    <button type="button" id="finishTourBtn" class="btn btn-dark btn-full" onclick="finishTournament()">
+                        <span>🏆</span>
+                        <span>경기 종료 및 최종 순위 보기</span>
+                    </button>
+                </div>
             </section>
 
             <!-- SCREEN 4: RANKINGS -->
@@ -1397,19 +1572,43 @@
         <!-- BOTTOM NAV -->
         <nav class="bottom-nav hidden" id="bottomNav" aria-label="하단 메뉴">
             <button type="button" id="navHome" class="nav-btn active" onclick="switchScreen(1)">
-                <span class="nav-icon">🏠</span>
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 10.5L12 3l9 7.5"/>
+                        <path d="M5.5 9.5V20h13V9.5"/>
+                    </svg>
+                </span>
                 <span>메인</span>
             </button>
             <button type="button" id="navNew" class="nav-btn" onclick="createNewGameSetup()">
-                <span class="nav-icon">➕</span>
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <line x1="12" y1="8" x2="12" y2="16"/>
+                        <line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                </span>
                 <span>새게임</span>
             </button>
             <button type="button" id="navMatch" class="nav-btn" onclick="switchScreen(3)">
-                <span class="nav-icon">📋</span>
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+                        <line x1="8" y1="9" x2="16" y2="9"/>
+                        <line x1="8" y1="13" x2="16" y2="13"/>
+                        <line x1="8" y1="17" x2="13" y2="17"/>
+                    </svg>
+                </span>
                 <span>대진표</span>
             </button>
             <button type="button" id="navRank" class="nav-btn" onclick="switchScreen(4)">
-                <span class="nav-icon">📊</span>
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <line x1="6" y1="20" x2="6" y2="13"/>
+                        <line x1="12" y1="20" x2="12" y2="5"/>
+                        <line x1="18" y1="20" x2="18" y2="9"/>
+                    </svg>
+                </span>
                 <span>순위</span>
             </button>
         </nav>
@@ -1786,6 +1985,18 @@
             switchScreen(2);
         }
 
+        function saveDraftAndGoMain() {
+            if (activeTournament && activeTournament.id && activeTournament.status !== 'completed') {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                lastSavedTime = `${hh}:${mm}`;
+                try { persistActiveTournament(); } catch (e) {}
+                showToast('임시 저장되었습니다. 메인 목록으로 이동합니다.');
+            }
+            switchScreen(1);
+        }
+
         function switchScreen(screenNum) {
             if (screenNum === 3 && (!activeTournament.matches || activeTournament.matches.length === 0)) {
                 showToast('진행 중인 경기가 없습니다. 새 게임을 생성하세요.');
@@ -1843,10 +2054,6 @@
             }
 
             container.innerHTML = savedTournaments.map((t) => {
-                const stats = calculateLeaderboardStats(t);
-                const w1 = stats[0] ? escapeHtml(stats[0].name) : '-';
-                const w2 = stats[1] ? escapeHtml(stats[1].name) : '-';
-                const w3 = stats[2] ? escapeHtml(stats[2].name) : '-';
                 const totalMatches = (t.matches || []).length;
                 const doneMatches = (t.matches || []).filter(isMatchComplete).length;
                 const remainMatches = Math.max(0, totalMatches - doneMatches);
@@ -1862,26 +2069,28 @@
                 return `
                     <div class="saved-item">
                         <div class="saved-main" onclick="openSavedTournament('${safeId}')">
-                            <div class="row-wrap">
-                                <span style="font-size:12px; font-weight:900; color:var(--slate-800);">${escapeHtml(t.date)}</span>
-                                <span class="saved-title-pill">${titleText}</span>
-                                <span style="font-size:11px; color:var(--slate-500); font-weight:600;">${(t.players || []).length}명</span>
+                            <div class="row-wrap" style="gap:7px; align-items:baseline;">
+                                <span class="saved-title-big">${titleText}</span>
+                                <span class="saved-date-side">${escapeHtml(t.date)}</span>
                             </div>
-                            <div style="font-size:11px; color:${isDone ? 'var(--slate-500)' : 'var(--pickle-700)'}; font-weight:700;">
-                                ${progressMeta}
-                            </div>
-                            <div class="saved-winners">
-                                <span>🥇 <strong>${w1}</strong></span>
-                                <span>🥈 <strong>${w2}</strong></span>
-                                ${stats.length >= 3 ? `<span>🥉 <strong>${w3}</strong></span>` : ''}
+                            <div class="saved-meta-row">
+                                <span style="color:${isDone ? '#64748b' : '#ea580c'};">${progressMeta}</span>
+                                <span style="color:#cbd5e1;">·</span>
+                                <span class="saved-players-meta">참가인원 ${(t.players || []).length}명</span>
                             </div>
                         </div>
-                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
-                            <div class="row" style="gap:6px;">
-                                <span class="status-text ${statusClass}">${statusText}</span>
-                                <button type="button" class="btn btn-sm btn-slate" onclick="openSavedTournament('${safeId}')">열람</button>
-                                <button type="button" class="btn-danger-text" aria-label="기록 삭제" onclick="deleteTournament('${safeId}')">🗑️</button>
-                            </div>
+                        <div class="row" style="gap:6px; flex-shrink:0; align-items:center;">
+                            <span class="status-text clickable ${statusClass}" onclick="openSavedTournament('${safeId}')">${statusText}</span>
+                            <button type="button" class="btn-view-match" onclick="openSavedTournament('${safeId}')">열람</button>
+                            <button type="button" class="btn-trash-icon" aria-label="기록 삭제" title="기록 삭제" onclick="deleteTournament('${safeId}')">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+                                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                                    <line x1="10" y1="11" x2="10" y2="17"/>
+                                    <line x1="14" y1="11" x2="14" y2="17"/>
+                                </svg>
+                            </button>
                         </div>
                     </div>`;
             }).join('');
@@ -2303,26 +2512,62 @@
             const hintEl = document.getElementById('matchAutosaveHint');
             const finishBtn = document.getElementById('finishTourBtn');
 
+            const otherBtn = document.getElementById('otherMatchesBtn');
+            // 상단 관리자 수정 배너는 항상 숨기고 하단 버튼으로 통합
+            if (lockBanner) lockBanner.classList.add('hidden');
+
             if (isCompleted) {
-                lockBanner.classList.remove('hidden');
                 if (isAdminUnlocked) {
-                    lockBanner.classList.add('is-unlocked');
-                    lockText.textContent = '🔓 관리자 수정 모드 (점수 수정 가능)';
-                    lockBtn.textContent = '다시 잠그기';
-                    hintEl.textContent = '⚠️ 수정된 점수는 즉시 자동 저장됩니다. 완료 후 다시 잠그기를 눌러 주세요.';
+                    hintEl.textContent = '🔓 관리자 수정 모드 · 수정된 점수는 즉시 저장됩니다.';
+                    if (otherBtn) {
+                        otherBtn.classList.remove('is-admin-edit');
+                        otherBtn.classList.add('is-admin-unlocked');
+                        otherBtn.onclick = toggleAdminUnlock;
+                        otherBtn.innerHTML = `
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="5" y="11" width="14" height="10" rx="2"/>
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                            </svg>
+                            <span>수정 완료 및 다시 잠그기</span>`;
+                    }
                 } else {
-                    lockBanner.classList.remove('is-unlocked');
-                    lockText.textContent = '🔒 경기종료 · 열람 전용 (점수 수정 잠김)';
-                    lockBtn.textContent = '관리자 수정';
-                    hintEl.textContent = 'ℹ️ 종료된 경기입니다. 파트너·점수는 자유롭게 볼 수 있고, 수정은 관리자 비밀번호가 필요해요.';
+                    hintEl.textContent = '🔒 종료된 경기(열람 전용) · 수정은 아래 버튼에서 관리자 비밀번호가 필요해요.';
+                    if (otherBtn) {
+                        otherBtn.classList.remove('is-admin-unlocked');
+                        otherBtn.classList.add('is-admin-edit');
+                        otherBtn.onclick = toggleAdminUnlock;
+                        otherBtn.innerHTML = `
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="5" y="11" width="14" height="10" rx="2"/>
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                            </svg>
+                            <span>경기 기록 수정 하기(관리자 권한 필요)</span>`;
+                    }
                 }
-                finishBtn.innerHTML = '<span>🏆</span><span>최종 순위 보기</span>';
+                finishBtn.onclick = () => switchScreen(1);
+                finishBtn.innerHTML = `
+                    <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" aria-hidden="true">
+                        <path d="M3 10.5L12 3l9 7.5"/>
+                        <path d="M5.5 9.5V20h13V9.5"/>
+                    </svg>
+                    <span>경기 메인 목록으로 가기</span>`;
             } else {
-                lockBanner.classList.add('hidden');
                 hintEl.textContent = lastSavedTime
                     ? `💾 경기 진행 중 · 자동 임시 저장됨 (${lastSavedTime})`
                     : '💾 경기 진행 중 · 점수를 입력하면 자동으로 임시 저장됩니다.';
-                finishBtn.innerHTML = '<span>🏆</span><span>경기 종료 및 최종 순위 보기</span>';
+                if (otherBtn) {
+                    otherBtn.classList.remove('is-admin-edit', 'is-admin-unlocked');
+                    otherBtn.onclick = saveDraftAndGoMain;
+                    otherBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        <span>기록 임시 저장 후 메인 목록으로 가기</span>`;
+                }
+                finishBtn.onclick = finishTournament;
+                finishBtn.innerHTML = '<span>🏆</span><span>경기 종료 후 최종 순위 보기</span>';
             }
 
             const rounds = {};
