@@ -1047,9 +1047,35 @@
 
         /* COMPACT & COHESIVE MAIN LIST */
         .saved-item {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
             padding: 10px 12px !important;
-            gap: 8px !important;
+            gap: 7px !important;
             border-radius: 13px !important;
+        }
+        .saved-row-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            min-width: 0;
+        }
+        .saved-row-left {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .saved-row-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
         }
         .saved-main {
             gap: 4px !important;
@@ -1074,11 +1100,14 @@
             box-shadow: 0 1px 4px rgba(249, 115, 22, 0.30) !important;
         }
         .saved-title-big {
-            font-size: 14.5px;
+            font-size: 15px;
             font-weight: 800;
             color: #0f172a;
             letter-spacing: -0.02em;
-            line-height: 1.25;
+            line-height: 1.2;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .saved-date-side {
             font-size: 11.5px;
@@ -1103,9 +1132,9 @@
             background: linear-gradient(135deg, #166534, #0f5132) !important;
             color: #ffffff !important;
             border: none !important;
-            border-radius: 9px !important;
-            padding: 7px 13px !important;
-            font-size: 12.5px !important;
+            border-radius: 8px !important;
+            padding: 5.5px 11px !important;
+            font-size: 12px !important;
             font-weight: 800 !important;
             letter-spacing: -0.01em !important;
             box-shadow: 0 2px 6px rgba(15, 81, 50, 0.22) !important;
@@ -1121,8 +1150,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             padding: 0;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
@@ -1199,7 +1228,7 @@
             flex-shrink: 0 !important;
         }
         .brand-title {
-            font-size: clamp(14px, 3.9vw, 17px) !important;
+            font-size: clamp(16.5px, 4.7vw, 19.5px) !important;
             white-space: nowrap !important;
             overflow: hidden !important;
             text-overflow: ellipsis !important;
@@ -1212,8 +1241,8 @@
             flex-wrap: nowrap !important;
         }
         .header-home-btn {
-            padding: 6px 9px !important;
-            font-size: 11.5px !important;
+            padding: 5.5px 8px !important;
+            font-size: 11px !important;
             gap: 3.5px !important;
             white-space: nowrap !important;
             flex-shrink: 0 !important;
@@ -2112,29 +2141,31 @@
 
                 return `
                     <div class="saved-item">
-                        <div class="saved-main" onclick="openSavedTournament('${safeId}')">
-                            <div class="row-wrap" style="gap:7px; align-items:baseline;">
+                        <div class="saved-row-line" onclick="openSavedTournament('${safeId}')" style="cursor:pointer;">
+                            <div class="saved-row-left">
                                 <span class="saved-title-big">${titleText}</span>
                                 <span class="saved-date-side">${escapeHtml(t.date)}</span>
                             </div>
-                            <div class="saved-meta-row">
-                                <span style="color:${isDone ? '#64748b' : '#ea580c'};">${progressMeta}</span>
-                                <span style="color:#cbd5e1;">·</span>
-                                <span class="saved-players-meta">참가인원 ${(t.players || []).length}명</span>
-                            </div>
+                            <span class="status-text clickable ${statusClass}" onclick="event.stopPropagation(); openSavedTournament('${safeId}')">${statusText}</span>
                         </div>
-                        <div class="row" style="gap:6px; flex-shrink:0; align-items:center;">
-                            <span class="status-text clickable ${statusClass}" onclick="openSavedTournament('${safeId}')">${statusText}</span>
-                            <button type="button" class="btn-view-match" onclick="openSavedTournament('${safeId}')">열람</button>
-                            <button type="button" class="btn-trash-icon" aria-label="기록 삭제" title="기록 삭제" onclick="deleteTournament('${safeId}')">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <polyline points="3 6 5 6 21 6"/>
-                                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
-                                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                                    <line x1="10" y1="11" x2="10" y2="17"/>
-                                    <line x1="14" y1="11" x2="14" y2="17"/>
-                                </svg>
-                            </button>
+                        <div class="saved-row-line">
+                            <div class="saved-row-left" onclick="openSavedTournament('${safeId}')" style="cursor:pointer; font-size:11.5px; font-weight:700; align-items:center; gap:5px;">
+                                <span style="color:${isDone ? '#64748b' : '#ea580c'}; white-space:nowrap;">${progressMeta}</span>
+                                <span style="color:#cbd5e1;">·</span>
+                                <span class="saved-players-meta" style="white-space:nowrap;">참가인원 ${(t.players || []).length}명</span>
+                            </div>
+                            <div class="saved-row-right">
+                                <button type="button" class="btn-view-match" onclick="openSavedTournament('${safeId}')">열람</button>
+                                <button type="button" class="btn-trash-icon" aria-label="기록 삭제" title="기록 삭제" onclick="deleteTournament('${safeId}')">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <polyline points="3 6 5 6 21 6"/>
+                                        <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                                        <line x1="10" y1="11" x2="10" y2="17"/>
+                                        <line x1="14" y1="11" x2="14" y2="17"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     </div>`;
             }).join('');
