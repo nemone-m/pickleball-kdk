@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>피클볼 KDK 프로그램</title>
+    <meta name="description" content="피클볼 KDK 대진표 생성, 점수 입력, 순위 집계, 카톡 결과 공유 웹앱">
+    <style>
+        :root {
+            --pickle-50: #f0fdf4;
+            --pickle-100: #dcfce7;
+            --pickle-200: #bbf7d0;
+            --pickle-400: #4ade80;
+            --pickle-500: #22c55e;
+            --pickle-600: #16a34a;
+            --pickle-700: #15803d;
+            --pickle-800: #166534;
+            --pickle-900: #14532d;
+            --accent: #ccff00;
+            --accent-hover: #bef264;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --amber-50: #fffbeb;
+            --amber-200: #fde68a;
+            --amber-600: #d97706;
+            --amber-700: #b45309;
+            --rose-50: #fff1f2;
+            --rose-500: #f43f5e;
+            --rose-600: #e11d48;
+            --rose-700: #be123c;
+            --yellow-400: #facc15;
+            --yellow-500: #eab308;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+            background: var(--slate-100);
+            color: var(--slate-800);
+            min-height: 100vh;
+            line-height: 1.45;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: 0;
+            background: none;
+            color: inherit;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* APP SHELL */
+        .app-shell {
+            width: 100%;
+            max-width: 520px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: var(--slate-50);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+            border-left: 1px solid var(--slate-200);
+            border-right: 1px solid var(--slate-200);
+        }
+
+        /* HEADER */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: linear-gradient(90deg, var(--pickle-800), var(--pickle-700), var(--pickle-900));
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(20, 83, 45, 0.2);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .brand-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--slate-900);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-title span {
+            color: var(--accent);
+        }
+
+        .header-home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.15s;
+        }
+
+        .header-home-btn:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        /* MAIN */
+        .app-main {
+            flex: 1;
+            padding: 16px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .stack-lg {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* CARDS */
+        .card {
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--slate-900) 0%, var(--pickle-900) 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+        }
+
+        .hero-watermark {
+            position: absolute;
+            right: -12px;
+            bottom: -18px;
+            font-size: 92px;
+            opacity: 0.1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .hero-title {
+            margin: 0 0 14px;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: background 0.15s, transform 0.1s, opacity 0.15s;
+            min-height: 44px;
+            padding: 10px 14px;
+            font-size: 14px;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--slate-900);
+            box-shadow: 0 4px 12px rgba(204, 255, 0, 0.25);
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-primary {
+            background: var(--pickle-600);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .btn-primary:hover {
+            background: var(--pickle-700);
+        }
+
+        .btn-dark {
+            background: var(--slate-900);
+            color: var(--accent);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .btn-dark:hover {
+            background: #020617;
+        }
+
+        .btn-slate {
+            background: var(--slate-800);
+            color: #fff;
+        }
+
+        .btn-slate:hover {
+            background: var(--slate-900);
+        }
+
+        .btn-soft {
+            background: var(--slate-200);
+            color: var(--slate-700);
+        }
+
+        .btn-soft:hover {
+            background: var(--slate-300);
+        }
+
+        .btn-sm {
+            min-height: 36px;
+            padding: 6px 11px;
+            font-size: 12px;
+            border-radius: 9px;
+        }
+
+        .btn-kakao {
+            background: var(--yellow-400);
+            color: var(--slate-900);
+        }
+
+        .btn-kakao:hover {
+            background: var(--yellow-500);
+        }
+
+        .btn-csv {
+            background: #059669;
+            color: #fff;
+        }
+
+        .btn-csv:hover {
+            background: #047857;
+        }
+
+        .btn-danger-text {
+            color: var(--rose-600);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 8px;
+            border-radius: 8px;
+        }
+
+        .btn-danger-text:hover {
+            background: var(--rose-50);
+        }
+
+        .btn-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+            padding: 7px 11px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-chip:hover {
+            background: var(--slate-200);
+        }
+
+        /* SECTION HEADER */
+        .row-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .row-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .section-label {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--slate-700);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .count-badge {
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--slate-200);
+            color: var(--slate-600);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .pill-green {
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--pickle-100);
+            color: var(--pickle-800);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .pill-gray {
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--slate-100);
+            color: var(--slate-600);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .pill-amber {
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--amber-50);
+            color: var(--amber-700);
+            border: 1px solid var(--amber-200);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        /* SAVED MATCH ITEM */
+        .saved-item {
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: border-color 0.15s;
+        }
+
+        .saved-item:hover {
+            border-color: var(--pickle-400);
+        }
+
+        .status-text {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .status-text.is-playing {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .status-text.is-ended {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .lock-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+        }
+
+        .lock-banner.is-unlocked {
+            background: #fef3c7;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        .score-input:disabled {
+            background: #f1f5f9;
+            border-color: #e2e8f0;
+            color: #475569;
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        .modal-pin-input {
+            width: 100%;
+            min-height: 44px;
+            border: 1.5px solid var(--slate-300);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            text-align: center;
+            outline: none;
+        }
+
+        .modal-pin-input:focus {
+            border-color: var(--pickle-500);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+        }
+
+        .modal-error {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--rose-600);
+            text-align: center;
+        }
+
+        .saved-main {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .saved-title-pill {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--pickle-700);
+            background: var(--pickle-50);
+            padding: 2px 8px;
+            border-radius: 6px;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .saved-winners {
+            font-size: 12px;
+            color: var(--slate-600);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: 16px;
+            padding: 36px 16px;
+            text-align: center;
+            color: var(--slate-400);
+            font-size: 13px;
+        }
+
+        /* FORMS */
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--slate-500);
+            margin-bottom: 5px;
+        }
+
+        .input, .select {
+            width: 100%;
+            border: 1px solid var(--slate-300);
+            border-radius: 12px;
+            padding: 10px 13px;
+            font-size: 14px;
+            color: var(--slate-800);
+            background: #fff;
+            outline: none;
+            min-height: 44px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .input:focus, .select:focus {
+            border-color: var(--pickle-500);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+        }
+
+        .card-header-line {
+            border-bottom: 1px solid var(--slate-100);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .hint-box {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 10px 12px;
+            border-radius: 12px;
+            line-height: 1.45;
+        }
+
+        .warn-box {
+            background: var(--amber-50);
+            border: 1px solid var(--amber-200);
+            color: var(--amber-700);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 9px 12px;
+            border-radius: 10px;
+            line-height: 1.4;
+        }
+
+        /* PLAYER CHIPS */
+        .chips-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 8px;
+            min-height: 100px;
+            padding: 12px;
+            background: var(--slate-50);
+            border: 1px dashed var(--slate-300);
+            border-radius: 12px;
+        }
+
+        .player-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            border: 1px solid var(--slate-300);
+            color: var(--slate-800);
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .player-num {
+            color: var(--pickle-700);
+            background: var(--pickle-50);
+            font-weight: 800;
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: 6px;
+        }
+
+        .chip-del {
+            color: var(--slate-400);
+            font-size: 14px;
+            line-height: 1;
+            padding: 2px 4px;
+        }
+
+        .chip-del:hover {
+            color: var(--rose-600);
+        }
+
+        /* MATCH BANNER & PROGRESS */
+        .meta-banner {
+            background: var(--slate-800);
+            color: #fff;
+            padding: 11px 14px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .meta-banner-title {
+            color: var(--accent);
+            font-weight: 800;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--slate-100);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: var(--pickle-500);
+            transition: width 0.35s ease;
+        }
+
+        /* TABS */
+        .seg-tabs {
+            display: flex;
+            background: var(--slate-200);
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+
+        .seg-tab {
+            flex: 1;
+            min-height: 38px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-600);
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+        }
+
+        .seg-tab.active {
+            background: #fff;
+            color: var(--pickle-700);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+        }
+
+        /* MATCH CARD */
+        .round-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .round-badge {
+            background: var(--slate-800);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            letter-spacing: 0.02em;
+        }
+
+        .match-card {
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 13px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+
+        .match-card.is-done {
+            border-color: var(--pickle-200);
+        }
+
+        .match-card.is-tie {
+            border-color: var(--amber-200);
+            background: #fffdf5;
+        }
+
+        .match-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--slate-100);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .court-pill {
+            font-weight: 800;
+            color: var(--pickle-800);
+            background: var(--pickle-50);
+            padding: 2px 9px;
+            border-radius: 6px;
+        }
+
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .team-box {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .team-player {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--slate-800);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .team-box.win .team-player {
+            color: var(--pickle-700);
+        }
+
+        .score-pair {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .score-input {
+            width: 46px;
+            height: 44px;
+            border: 1.5px solid var(--slate-300);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--slate-900);
+            background: var(--slate-50);
+            outline: none;
+            -moz-appearance: textfield;
+        }
+
+        .score-input::-webkit-outer-spin-button,
+        .score-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .score-input:focus {
+            border-color: var(--pickle-500);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+        }
+
+        .tie-note {
+            margin-top: 8px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--amber-700);
+        }
+
+        /* MATRIX TABLE */
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        th, td {
+            border-bottom: 1px solid var(--slate-100);
+            padding: 8px 6px;
+        }
+
+        .matrix-table th, .matrix-table td {
+            border-right: 1px solid var(--slate-100);
+            white-space: nowrap;
+        }
+
+        .matrix-table th {
+            background: var(--slate-100);
+            color: var(--slate-700);
+            font-weight: 800;
+            min-width: 68px;
+        }
+
+        .matrix-table th.sticky-col,
+        .matrix-table td.sticky-col {
+            min-width: 42px;
+            background: var(--slate-50);
+            font-weight: 800;
+        }
+
+        .matrix-table th.name-col,
+        .matrix-table td.name-col {
+            text-align: left;
+            min-width: 72px;
+            font-weight: 700;
+        }
+
+        /* PODIUM & LEADERBOARD */
+        .podium-card {
+            background: linear-gradient(180deg, var(--pickle-900) 0%, var(--slate-900) 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 20px 16px 14px;
+            text-align: center;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+        }
+
+        .podium-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            padding-top: 10px;
+        }
+
+        .podium-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .podium-name {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            max-width: 96px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .podium-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px 10px 0 0;
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            padding: 6px 4px;
+        }
+
+        .podium-1 {
+            width: 88px;
+            height: 112px;
+            background: var(--accent);
+            color: var(--slate-900);
+        }
+
+        .podium-2 {
+            width: 76px;
+            height: 84px;
+            background: var(--slate-300);
+            color: var(--slate-900);
+        }
+
+        .podium-3 {
+            width: 76px;
+            height: 68px;
+            background: var(--amber-600);
+            color: #fff;
+        }
+
+        .rank-table thead {
+            background: var(--slate-100);
+            color: var(--slate-600);
+            font-weight: 800;
+        }
+
+        .rank-table th, .rank-table td {
+            padding: 10px 6px;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .rank-1 { background: var(--yellow-400); color: var(--slate-900); }
+        .rank-2 { background: var(--slate-300); color: var(--slate-900); }
+        .rank-3 { background: var(--amber-600); color: #fff; }
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 520px;
+            z-index: 40;
+            background: #fff;
+            border-top: 1px solid var(--slate-200);
+            padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 5px 4px;
+            min-height: 46px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--slate-400);
+        }
+
+        .nav-btn.active {
+            color: var(--pickle-700);
+            font-weight: 800;
+            background: var(--pickle-50);
+        }
+
+        .nav-icon {
+            font-size: 17px;
+            line-height: 1;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%) translateY(10px);
+            background: var(--slate-900);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 60;
+            max-width: calc(100vw - 32px);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* CUSTOM MODAL (alert/confirm/copy fallback) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 380px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--slate-900);
+        }
+
+        .modal-msg {
+            margin: 0;
+            font-size: 13px;
+            color: var(--slate-600);
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            min-height: 160px;
+            border: 1px solid var(--slate-300);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 12px;
+            color: var(--slate-800);
+            background: var(--slate-50);
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .footer-credit {
+            text-align: center;
+            font-size: 11px;
+            color: var(--slate-400);
+            padding-top: 8px;
+        }
+
+        @media (min-width: 720px) {
+            body {
+                padding: 16px 0;
+            }
+            .app-shell {
+                border-radius: 24px;
+                min-height: calc(100vh - 32px);
+                overflow: hidden;
+            }
+            .app-header {
+                border-radius: 24px 24px 0 0;
+            }
+            .bottom-nav {
+                bottom: 16px;
+                border-radius: 0 0 24px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- APP HEADER -->
+        <header class="app-header">
+            <div class="brand" onclick="switchScreen(1)">
+                <div class="brand-badge" aria-hidden="true">🏓</div>
+                <h1 class="brand-title">피클볼 <span>KDK 프로그램</span></h1>
+            </div>
+            <div class="row" style="gap:6px;">
+                <button type="button" class="header-home-btn" id="syncRefreshBtn" onclick="syncFromServer(true)">
+                    <span>🔄</span>
+                    <span>새로고침</span>
+                </button>
+                <button type="button" class="header-home-btn" onclick="switchScreen(1)">
+                    <span>🏠</span>
+                    <span>메인</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <main class="app-main">
+            <!-- SCREEN 1: MAIN -->
+            <section id="screen1" class="stack">
+                <div class="hero-card">
+                    <div class="hero-watermark" aria-hidden="true">🏆</div>
+                    <h2 class="hero-title">월례대회 &amp; 각종 경기 기록</h2>
+                    <button type="button" class="btn btn-accent btn-full" onclick="createNewGameSetup()">
+                        <span>➕</span>
+                        <span>새 KDK 경기 시작하기</span>
+                    </button>
+                </div>
+
+                <div class="row-between" style="padding-top: 4px;">
+                    <h3 class="section-label">🕒 저장된 경기 기록</h3>
+                    <div class="row">
+                        <span id="savedCountBadge" class="count-badge">0개</span>
+                        <button type="button" id="deleteAllBtn" class="btn-danger-text hidden" onclick="deleteAllTournaments()">전체 삭제</button>
+                    </div>
+                </div>
+
+                <div id="savedMatchesList" class="stack"></div>
+
+                <div class="footer-credit" id="syncStatusFooter">실시간 DB 연결 확인 중...</div>
+            </section>
+
+            <!-- SCREEN 2: SETUP -->
+            <section id="screen2" class="stack-lg hidden">
+                <div class="card">
+                    <label class="field-label" for="tournamentTitleInput">경기명 입력 (비워두면 날짜로 자동 생성)</label>
+                    <input type="text" id="tournamentTitleInput" class="input" placeholder="예: 12월 월례대회, 송년 친선전">
+                </div>
+
+                <div class="card stack">
+                    <div class="card-header-line row-between">
+                        <div>
+                            <h2 style="margin:0; font-size:17px; font-weight:800;">참가 선수 등록</h2>
+                            <p style="margin:2px 0 0; font-size:12px; color:var(--slate-500);">정규 KDK 양식 기준 (4명 ~ 12명)</p>
+                        </div>
+                        <span id="playerCountTag" class="pill-green">0 명</span>
+                    </div>
+
+                    <div class="row">
+                        <input type="text" id="playerNameInput" class="input" placeholder="선수 이름 입력 후 추가">
+                        <button type="button" class="btn btn-slate" style="flex-shrink:0;" onclick="addPlayer()">추가</button>
+                    </div>
+
+                    <div class="row-between">
+                        <button type="button" class="btn-chip" onclick="loadSamplePlayers()">✨ 샘플 12명 채우기</button>
+                        <button type="button" class="btn-danger-text" onclick="clearAllPlayers()">🗑️ 명단 비우기</button>
+                    </div>
+
+                    <div id="playerChipsContainer" class="chips-box"></div>
+                </div>
+
+                <div class="card stack">
+                    <h2 style="margin:0; font-size:14px; font-weight:800; color:var(--slate-700);">경기 세부 설정</h2>
+                    <div class="grid-2">
+                        <div>
+                            <label class="field-label" for="courtCountSelect">코트 수</label>
+                            <select id="courtCountSelect" class="select" onchange="updateSetupHints()">
+                                <option value="1" selected>1개 코트</option>
+                                <option value="2">2개 코트</option>
+                                <option value="3">3개 코트</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="gamesPerPlayerSelect">선수당 목표 게임수</label>
+                            <select id="gamesPerPlayerSelect" class="select" onchange="updateSetupHints()">
+                                <option value="3">1인당 3게임 (4명 전용)</option>
+                                <option value="4" selected>1인당 4게임 (기본)</option>
+                                <option value="5">1인당 5게임</option>
+                                <option value="6">1인당 6게임</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="setupHintBox" class="hint-box hidden"></div>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-full" onclick="generateAndStartKDK()">
+                    <span>🔀</span>
+                    <span>KDK 대진표 생성 및 게임 시작</span>
+                </button>
+            </section>
+
+            <!-- SCREEN 3: SCHEDULE & SCORE -->
+            <section id="screen3" class="stack hidden">
+                <div class="meta-banner">
+                    <span id="tournamentDateBadge" class="meta-banner-title">경기명</span>
+                    <span id="tournamentMetaBadge" style="color:var(--slate-300); flex-shrink:0;">12명 / 2코트</span>
+                </div>
+
+                <div class="card stack" style="gap:8px; padding:12px 14px;">
+                    <div class="row-between" style="font-size:12px; font-weight:800;">
+                        <span>📈 대회 진행률</span>
+                        <span id="progressText" style="color:var(--pickle-700);">0 / 0 경기 (0%)</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progressBar" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="seg-tabs">
+                    <button type="button" id="tabBtnCard" class="seg-tab active" onclick="switchMatchView('cards')">📋 경기 진행 매치</button>
+                    <button type="button" id="tabBtnMatrix" class="seg-tab" onclick="switchMatchView('matrix')">📊 KDK 순번 현황표</button>
+                </div>
+
+                <div id="matchLockBanner" class="lock-banner hidden">
+                    <span id="matchLockText">🔒 경기종료 · 열람 전용</span>
+                    <button type="button" id="matchLockBtn" class="btn btn-sm btn-slate" onclick="toggleAdminUnlock()">관리자 수정</button>
+                </div>
+
+                <div id="matchCardsView" class="stack">
+                    <div id="matchAutosaveHint" class="hint-box">💾 경기 진행 중 · 점수 입력 시 자동 임시 저장됩니다.</div>
+                    <div id="roundsContainer" class="stack"></div>
+                </div>
+
+                <div id="matchMatrixView" class="card hidden stack" style="gap:10px;">
+                    <div>
+                        <h3 style="margin:0; font-size:14px; font-weight:800;">선수별 게임 현황표 (KDK)</h3>
+                        <p style="margin:2px 0 0; font-size:12px; color:var(--slate-500);">가로는 라운드, 세로는 배정된 선수 순번입니다.</p>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr id="matrixHeaderRow"></tr>
+                            </thead>
+                            <tbody id="matrixTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <button type="button" id="finishTourBtn" class="btn btn-dark btn-full" onclick="finishTournament()" style="margin-top:4px;">
+                    <span>🏆</span>
+                    <span>경기 종료 및 최종 순위 보기</span>
+                </button>
+            </section>
+
+            <!-- SCREEN 4: RANKINGS -->
+            <section id="screen4" class="stack hidden">
+                <div class="podium-card">
+                    <h2 style="margin:0 0 4px; font-size:20px; font-weight:900; color:var(--accent);">🏆 최종 경기 결과 🏆</h2>
+                    <p id="resultDateText" style="margin:0 0 12px; font-size:12px; color:var(--slate-300);">KDK 토너먼트</p>
+                    <div id="podiumContainer" class="podium-row"></div>
+                </div>
+
+                <div class="card" style="padding:0; overflow:hidden;">
+                    <div class="row-between" style="padding:13px 14px; background:var(--slate-50); border-bottom:1px solid var(--slate-200); flex-wrap:wrap;">
+                        <div>
+                            <h3 style="margin:0; font-size:14px; font-weight:800;">전체 순위 및 기록 상세</h3>
+                            <span style="font-size:11px; color:var(--slate-500);">승 &gt; 득실차 &gt; 다득점 &gt; 승자승</span>
+                        </div>
+                        <div class="row" style="gap:6px;">
+                            <button type="button" class="btn btn-sm btn-kakao" onclick="copyKakaoResult()">💬 카톡 복사</button>
+                            <button type="button" class="btn btn-sm btn-csv" onclick="exportToCSV()">📥 CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="rank-table">
+                            <thead>
+                                <tr>
+                                    <th>순위</th>
+                                    <th style="text-align:left;">선수</th>
+                                    <th>전적</th>
+                                    <th>득점</th>
+                                    <th>실점</th>
+                                    <th>득실차</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="stack" style="gap:8px;">
+                    <button type="button" class="btn btn-primary btn-full" onclick="saveAndReturnHome()">
+                        <span>💾</span>
+                        <span>기록 저장 후 메인으로</span>
+                    </button>
+                    <button type="button" id="rankToScheduleBtn" class="btn btn-soft btn-full" onclick="switchScreen(3)" style="font-size:13px;">
+                        <span>📋</span>
+                        <span id="rankToScheduleText">대진표 및 점수 보기</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav" aria-label="하단 메뉴">
+            <button type="button" id="navHome" class="nav-btn active" onclick="switchScreen(1)">
+                <span class="nav-icon">🏠</span>
+                <span>메인</span>
+            </button>
+            <button type="button" id="navNew" class="nav-btn" onclick="createNewGameSetup()">
+                <span class="nav-icon">➕</span>
+                <span>새게임</span>
+            </button>
+            <button type="button" id="navMatch" class="nav-btn" onclick="switchScreen(3)">
+                <span class="nav-icon">📋</span>
+                <span>대진표</span>
+            </button>
+            <button type="button" id="navRank" class="nav-btn" onclick="switchScreen(4)">
+                <span class="nav-icon">📊</span>
+                <span>순위</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="status" aria-live="polite">알림</div>
+
+    <!-- MODAL -->
+    <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-box">
+            <h3 id="modalTitle" class="modal-title">안내</h3>
+            <p id="modalMsg" class="modal-msg"></p>
+            <textarea id="modalCopyArea" class="modal-textarea hidden" readonly></textarea>
+            <input type="password" id="modalPinInput" class="modal-pin-input hidden" inputmode="numeric" placeholder="비밀번호 입력" autocomplete="off">
+            <div id="modalError" class="modal-error hidden"></div>
+            <div class="modal-actions">
+                <button type="button" id="modalCancelBtn" class="btn btn-sm btn-soft hidden">취소</button>
+                <button type="button" id="modalConfirmBtn" class="btn btn-sm btn-primary">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'pickleball_kdk_games';
+
+        let currentScreen = 1;
+        let isAdminUnlocked = false;
+        let verifiedAdminPin = '';
+        let lastSavedTime = '';
+        let serverMode = 'checking'; // 'live' | 'readonly_link' | 'local'
+        let lastServerUpdated = '';
+
+        function updateSyncFooter(msg) {
+            const el = document.getElementById('syncStatusFooter');
+            if (el) el.textContent = msg;
+        }
+
+        async function apiRequest(url, options = {}) {
+            const opts = Object.assign({
+                headers: { 'Content-Type': 'application/json' }
+            }, options);
+            const res = await fetch(url, opts);
+            let data = null;
+            try { data = await res.json(); } catch (e) {}
+            if (!res.ok) {
+                const err = new Error((data && data.message) || `HTTP ${res.status}`);
+                err.status = res.status;
+                err.data = data;
+                throw err;
+            }
+            return data;
+        }
+
+        function applyServerSnapshot(snap) {
+            if (!snap || !Array.isArray(snap.tournaments)) return;
+            savedTournaments = snap.tournaments;
+            lastServerUpdated = snap.last_updated || '';
+            saveTournamentsToStorage();
+            if (activeTournament && activeTournament.id) {
+                const latest = savedTournaments.find(t => t.id === activeTournament.id);
+                if (latest) {
+                    activeTournament = JSON.parse(JSON.stringify(latest));
+                }
+            }
+        }
+
+        async function syncFromServer(showNotice = false) {
+            try {
+                const snap = await apiRequest('/api/kdk');
+                serverMode = 'live';
+                applyServerSnapshot(snap);
+                updateSyncFooter(lastServerUpdated
+                    ? `🟢 실시간 DB(Upstash) 연결됨 · 최근 갱신 ${lastServerUpdated}`
+                    : '🟢 실시간 DB(Upstash) 연결됨');
+                if (currentScreen === 1) renderSavedMatches();
+                if (currentScreen === 3) renderMatchSchedule();
+                if (currentScreen === 4) renderLeaderboard();
+                if (showNotice) showToast('최신 경기 현황을 불러왔습니다!');
+            } catch (e) {
+                if (window.initialData && Array.isArray(window.initialData.tournaments)) {
+                    serverMode = 'readonly_link';
+                    applyServerSnapshot(window.initialData);
+                    updateSyncFooter(lastServerUpdated
+                        ? `👀 공유 열람 모드 · 기준 시각 ${lastServerUpdated}`
+                        : '👀 공유 열람 모드 (새로고침 시 최신 반영)');
+                    if (showNotice) showToast('열람 전용 링크에서는 화면을 다시 열어 최신 상태를 확인해 주세요.');
+                } else {
+                    serverMode = 'local';
+                    const isMissingEnv = e && e.data && e.data.error === 'missing_env_UPSTASH_REDIS';
+                    updateSyncFooter(isMissingEnv
+                        ? '⚠️ Upstash Redis DB 연결 필요 (임시 기기 저장 모드)'
+                        : '📱 기기 저장 모드 (서버 연결 전)');
+                }
+                if (currentScreen === 1) renderSavedMatches();
+                if (currentScreen === 3) renderMatchSchedule();
+                if (currentScreen === 4) renderLeaderboard();
+            }
+        }
+
+        function isTournamentReadOnly(t) {
+            if (serverMode === 'readonly_link') return true;
+            return Boolean(t && t.status === 'completed' && !isAdminUnlocked);
+        }
+
+        function formatClockNow() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+        }
+        let players = [];
+        let activeTournament = {
+            id: null,
+            title: '',
+            date: '',
+            courtCount: 1,
+            gamesPerPlayer: 4,
+            players: [],
+            matches: [],
+            status: 'in_progress'
+        };
+        let savedTournaments = [];
+        let toastTimer = null;
+        let modalResolve = null;
+
+        // 검증 통과한 정규 KDK 기본 대진 패턴 (4명: 3게임 / 5~12명: 4게임)
+        const fixedKdkSchedules = {
+            "4": [[1,2, 3,4], [1,3, 2,4], [1,4, 2,3]],
+            "5": [[1,2, 3,4], [1,3, 2,5], [1,4, 3,5], [1,5, 2,4], [2,3, 4,5]],
+            "6": [[1,2, 3,4], [1,5, 4,6], [2,3, 5,6], [1,4, 2,5], [2,4, 3,6], [1,6, 3,5]],
+            "7": [[1,2, 3,4], [5,6, 1,7], [3,5, 2,4], [1,4, 6,7], [2,3, 5,7], [1,6, 2,5], [4,6, 3,7]],
+            "8": [[1,2, 3,4], [5,6, 7,8], [1,3, 5,7], [2,4, 6,8], [3,7, 4,8], [1,5, 2,6], [1,6, 3,8], [2,5, 4,7]],
+            "9": [[1,2, 3,4], [5,6, 7,8], [1,9, 5,7], [2,3, 6,8], [4,9, 3,8], [1,5, 2,6], [1,7, 8,9], [3,6, 4,5], [2,4, 7,9]],
+            "10": [[1,2, 3,4], [5,6, 7,8], [2,3, 6,10], [1,9, 5,8], [3,10, 4,5], [2,7, 8,9], [4,10, 6,8], [1,3, 7,9], [4,6, 5,9], [1,7, 2,10]],
+            "11": [[1,2, 3,4], [5,6, 7,8], [5,10, 9,11], [3,7, 4,8], [1,4, 8,9], [2,6, 10,11], [1,3, 5,11], [2,9, 6,7], [1,8, 2,10], [3,11, 7,9], [4,5, 6,10]],
+            "12_2": [[1,2, 3,4], [5,6, 7,8], [9,10, 11,12], [2,3, 6,7], [3,8, 9,12], [1,4, 6,11], [4,11, 5,8], [1,10, 2,7], [3,9, 4,5], [1,6, 10,12], [7,10, 8,9], [2,12, 5,11]],
+            "12_3": [[1,2, 3,4], [5,6, 7,8], [9,10, 11,12], [1,9, 8,10], [2,4, 7,12], [3,5, 6,11], [1,12, 7,11], [2,10, 6,8], [3,9, 4,5], [1,10, 2,5], [3,6, 9,12], [4,7, 8,11]]
+        };
+
+        const SAMPLE_NAMES = ['선수1', '선수2', '선수3', '선수4', '선수5', '선수6', '선수7', '선수8', '선수9', '선수10', '선수11', '선수12'];
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getTodayStr() {
+            const now = new Date();
+            return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function getMaxCourtsForPlayers(pCount) {
+            return Math.max(1, Math.floor(pCount / 4));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2400);
+        }
+
+        function openModal({ title = '안내', message = '', confirmText = '확인', cancelText = null, copyText = null, pinMode = false }) {
+            return new Promise((resolve) => {
+                modalResolve = resolve;
+                document.getElementById('modalTitle').textContent = title;
+                document.getElementById('modalMsg').textContent = message;
+                const copyArea = document.getElementById('modalCopyArea');
+                const pinInput = document.getElementById('modalPinInput');
+                const errEl = document.getElementById('modalError');
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+
+                if (copyText !== null) {
+                    copyArea.value = copyText;
+                    copyArea.classList.remove('hidden');
+                    setTimeout(() => {
+                        copyArea.focus();
+                        copyArea.select();
+                    }, 50);
+                } else {
+                    copyArea.classList.add('hidden');
+                    copyArea.value = '';
+                }
+
+                if (pinMode) {
+                    pinInput.value = '';
+                    pinInput.classList.remove('hidden');
+                    setTimeout(() => pinInput.focus(), 60);
+                } else {
+                    pinInput.classList.add('hidden');
+                    pinInput.value = '';
+                }
+
+                const cancelBtn = document.getElementById('modalCancelBtn');
+                const confirmBtn = document.getElementById('modalConfirmBtn');
+                confirmBtn.textContent = confirmText;
+                if (cancelText) {
+                    cancelBtn.textContent = cancelText;
+                    cancelBtn.classList.remove('hidden');
+                } else {
+                    cancelBtn.classList.add('hidden');
+                }
+                document.getElementById('modalBackdrop').classList.remove('hidden');
+            });
+        }
+
+        async function closeModal(result) {
+            const pinInput = document.getElementById('modalPinInput');
+            const isPin = !pinInput.classList.contains('hidden');
+            if (isPin && result === true) {
+                const entered = pinInput.value.trim();
+                const errEl = document.getElementById('modalError');
+                if (!entered) {
+                    errEl.textContent = '비밀번호를 입력해 주세요.';
+                    errEl.classList.remove('hidden');
+                    pinInput.focus();
+                    return;
+                }
+                if (serverMode === 'readonly_link') {
+                    errEl.textContent = '열람 전용 링크에서는 수정할 수 없습니다.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                try {
+                    await apiRequest('/api/kdk', {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'verify_pin', pin: entered })
+                    });
+                    verifiedAdminPin = entered;
+                } catch (err) {
+                    if (serverMode === 'live') {
+                        errEl.textContent = (err.data && err.data.message) || '비밀번호가 일치하지 않습니다.';
+                        errEl.classList.remove('hidden');
+                        pinInput.value = '';
+                        pinInput.focus();
+                        return;
+                    }
+                    if (entered !== '1234') {
+                        errEl.textContent = '비밀번호가 일치하지 않습니다.';
+                        errEl.classList.remove('hidden');
+                        pinInput.value = '';
+                        pinInput.focus();
+                        return;
+                    }
+                    verifiedAdminPin = entered;
+                }
+            }
+            document.getElementById('modalBackdrop').classList.add('hidden');
+            if (modalResolve) {
+                const fn = modalResolve;
+                modalResolve = null;
+                fn(result);
+            }
+        }
+
+        async function toggleAdminUnlock() {
+            if (!activeTournament || activeTournament.status !== 'completed') return;
+            if (serverMode === 'readonly_link') {
+                await openModal({
+                    title: '열람 전용 안내',
+                    message: '공유 열람 링크에서는 점수 수정이 잠겨 있습니다.\n수정하려면 피클 앱의 관리자 계정으로 열어 주세요.',
+                    confirmText: '확인'
+                });
+                return;
+            }
+            if (isAdminUnlocked) {
+                isAdminUnlocked = false;
+                verifiedAdminPin = '';
+                showToast('수정 잠금이 다시 켜졌습니다.');
+                renderMatchSchedule();
+                return;
+            }
+            const ok = await openModal({
+                title: '🔒 관리자 비밀번호 확인',
+                message: '종료된 경기의 점수를 수정하려면\n관리자 비밀번호를 입력해 주세요.',
+                confirmText: '잠금 해제',
+                cancelText: '취소',
+                pinMode: true
+            });
+            if (ok) {
+                isAdminUnlocked = true;
+                showToast('관리자 수정 모드가 열렸습니다.');
+                renderMatchSchedule();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('modalConfirmBtn').addEventListener('click', () => closeModal(true));
+            document.getElementById('modalCancelBtn').addEventListener('click', () => closeModal(false));
+            document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+                if (e.target.id === 'modalBackdrop') closeModal(false);
+            });
+            document.getElementById('modalPinInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    closeModal(true);
+                }
+            });
+
+            const nameInput = document.getElementById('playerNameInput');
+            nameInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.isComposing) {
+                    e.preventDefault();
+                    addPlayer();
+                }
+            });
+
+            if (window.initialData && Array.isArray(window.initialData.tournaments)) {
+                applyServerSnapshot(window.initialData);
+                updateSyncFooter(lastServerUpdated
+                    ? `🟢 공용 DB 로드됨 · 최근 갱신 ${lastServerUpdated}`
+                    : '🟢 공용 DB 로드됨');
+            } else {
+                loadSavedTournaments();
+            }
+            renderSavedMatches();
+            updatePlayerChips();
+            updateSetupHints();
+            syncFromServer(false);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && serverMode === 'live') {
+                    syncFromServer(false);
+                }
+            });
+        });
+
+        function loadSavedTournaments() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                const parsed = data ? JSON.parse(data) : [];
+                savedTournaments = Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                savedTournaments = [];
+            }
+        }
+
+        function persistActiveTournament() {
+            if (!activeTournament || !activeTournament.id) return;
+            const existingIdx = savedTournaments.findIndex(t => t.id === activeTournament.id);
+            const copy = JSON.parse(JSON.stringify(activeTournament));
+            if (existingIdx >= 0) {
+                savedTournaments[existingIdx] = copy;
+            } else {
+                savedTournaments.unshift(copy);
+            }
+            saveTournamentsToStorage();
+            lastSavedTime = formatClockNow();
+        }
+
+        function saveTournamentsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedTournaments));
+            } catch (e) {
+                showToast('저장 공간이 부족해 기록을 저장하지 못했습니다.');
+            }
+        }
+
+        function createNewGameSetup() {
+            if (serverMode === 'readonly_link') {
+                showToast('열람 전용 링크에서는 새 경기를 만들 수 없습니다.');
+                return;
+            }
+            const titleInput = document.getElementById('tournamentTitleInput');
+            if (titleInput) titleInput.value = '';
+            updateSetupHints();
+            switchScreen(2);
+        }
+
+        function switchScreen(screenNum) {
+            if (screenNum === 3 && (!activeTournament.matches || activeTournament.matches.length === 0)) {
+                showToast('진행 중인 경기가 없습니다. 새 게임을 생성하세요.');
+                screenNum = 1;
+            }
+            if (screenNum === 4 && (!activeTournament.matches || activeTournament.matches.length === 0)) {
+                showToast('먼저 대진표를 만들고 경기를 진행해 주세요.');
+                return;
+            }
+
+            currentScreen = screenNum;
+            [1, 2, 3, 4].forEach(n => {
+                const el = document.getElementById(`screen${n}`);
+                if (el) el.classList.toggle('hidden', n !== screenNum);
+            });
+
+            if (activeTournament && activeTournament.id) {
+                document.getElementById('tournamentDateBadge').textContent = activeTournament.title || `${activeTournament.date} KDK 경기`;
+                document.getElementById('tournamentMetaBadge').textContent = `${activeTournament.players.length}명 / ${activeTournament.courtCount}코트`;
+            }
+
+            ['navHome', 'navNew', 'navMatch', 'navRank'].forEach((id, idx) => {
+                const btn = document.getElementById(id);
+                if (btn) btn.classList.toggle('active', idx + 1 === screenNum);
+            });
+
+            if (screenNum === 1) renderSavedMatches();
+            if (screenNum === 3) renderMatchSchedule();
+            if (screenNum === 4) renderLeaderboard();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- SCREEN 1 ---
+        function renderSavedMatches() {
+            const container = document.getElementById('savedMatchesList');
+            const badge = document.getElementById('savedCountBadge');
+            const deleteBtn = document.getElementById('deleteAllBtn');
+
+            badge.textContent = `${savedTournaments.length}개`;
+            deleteBtn.classList.add('hidden');
+
+            if (savedTournaments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size:32px; margin-bottom:8px;">📂</div>
+                        <div>저장된 피클볼 KDK 경기 기록이 없습니다.</div>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = savedTournaments.map((t) => {
+                const stats = calculateLeaderboardStats(t);
+                const w1 = stats[0] ? escapeHtml(stats[0].name) : '-';
+                const w2 = stats[1] ? escapeHtml(stats[1].name) : '-';
+                const w3 = stats[2] ? escapeHtml(stats[2].name) : '-';
+                const totalMatches = (t.matches || []).length;
+                const doneMatches = (t.matches || []).filter(isMatchComplete).length;
+                const remainMatches = Math.max(0, totalMatches - doneMatches);
+                const isDone = t.status === 'completed' || (totalMatches > 0 && remainMatches === 0 && t.status === 'completed');
+                const statusText = isDone ? '경기종료' : '경기 진행중';
+                const statusClass = isDone ? 'is-ended' : 'is-playing';
+                const progressMeta = isDone
+                    ? `전체 ${totalMatches}경기 완료`
+                    : `남은 경기 ${remainMatches}개 (${doneMatches}/${totalMatches})`;
+                const titleText = escapeHtml(t.title || `${t.date} KDK 경기`);
+                const safeId = escapeHtml(t.id);
+
+                return `
+                    <div class="saved-item">
+                        <div class="saved-main" onclick="openSavedTournament('${safeId}')">
+                            <div class="row-wrap">
+                                <span style="font-size:12px; font-weight:900; color:var(--slate-800);">${escapeHtml(t.date)}</span>
+                                <span class="saved-title-pill">${titleText}</span>
+                                <span style="font-size:11px; color:var(--slate-500); font-weight:600;">${(t.players || []).length}명</span>
+                            </div>
+                            <div style="font-size:11px; color:${isDone ? 'var(--slate-500)' : 'var(--pickle-700)'}; font-weight:700;">
+                                ${progressMeta}
+                            </div>
+                            <div class="saved-winners">
+                                <span>🥇 <strong>${w1}</strong></span>
+                                <span>🥈 <strong>${w2}</strong></span>
+                                ${stats.length >= 3 ? `<span>🥉 <strong>${w3}</strong></span>` : ''}
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
+                            <div class="row" style="gap:6px;">
+                                <span class="status-text ${statusClass}">${statusText}</span>
+                                <button type="button" class="btn btn-sm btn-slate" onclick="openSavedTournament('${safeId}')">열람</button>
+                                <button type="button" class="btn-danger-text" aria-label="기록 삭제" onclick="deleteTournament('${safeId}')">🗑️</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function openSavedTournament(id) {
+            const found = savedTournaments.find(t => t.id === id);
+            if (!found) return;
+            activeTournament = JSON.parse(JSON.stringify(found));
+            isAdminUnlocked = false;
+            verifiedAdminPin = '';
+            lastSavedTime = '';
+            const title = found.title || `${found.date} KDK 경기`;
+            showToast(found.status === 'completed'
+                ? `${title} (경기종료 · 열람 전용)`
+                : `${title} (경기 진행중)`);
+            switchScreen(found.status === 'completed' ? 4 : 3);
+        }
+
+        async function deleteTournament(id) {
+            if (serverMode === 'readonly_link') {
+                showToast('열람 전용 링크에서는 삭제할 수 없습니다.');
+                return;
+            }
+            const target = savedTournaments.find(t => t.id === id);
+            const isEnded = target && target.status === 'completed';
+            const ok = await openModal({
+                title: isEnded ? '🔒 종료 기록 삭제 (관리자)' : '기록 삭제',
+                message: isEnded
+                    ? '종료된 경기 기록을 삭제하려면\n관리자 비밀번호를 입력해 주세요.'
+                    : '해당 경기 기록을 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.',
+                confirmText: '삭제',
+                cancelText: '취소',
+                pinMode: isEnded
+            });
+            if (!ok) return;
+
+            if (serverMode === 'live') {
+                try {
+                    await apiRequest('/api/kdk', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            action: 'delete',
+                            id,
+                            pin: isEnded ? verifiedAdminPin : ''
+                        })
+                    });
+                } catch (err) {
+                    showToast((err.data && err.data.message) || '삭제에 실패했습니다.');
+                    return;
+                }
+            }
+            verifiedAdminPin = '';
+            savedTournaments = savedTournaments.filter(t => t.id !== id);
+            if (activeTournament && activeTournament.id === id) {
+                activeTournament = { id: null, title: '', date: '', courtCount: 1, gamesPerPlayer: 4, players: [], matches: [], status: 'in_progress' };
+            }
+            saveTournamentsToStorage();
+            renderSavedMatches();
+            showToast('기록이 삭제되었습니다.');
+        }
+
+        async function deleteAllTournaments() {
+            const ok = await openModal({
+                title: '전체 기록 삭제',
+                message: '저장된 모든 KDK 경기 기록을 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.',
+                confirmText: '전체 삭제',
+                cancelText: '취소'
+            });
+            if (!ok) return;
+            savedTournaments = [];
+            activeTournament = { id: null, title: '', date: '', courtCount: 1, gamesPerPlayer: 4, players: [], matches: [], status: 'in_progress' };
+            saveTournamentsToStorage();
+            renderSavedMatches();
+            showToast('모든 기록이 삭제되었습니다.');
+        }
+
+        // --- SCREEN 2 ---
+        function addPlayer() {
+            const input = document.getElementById('playerNameInput');
+            const name = input.value.trim();
+            if (!name) return;
+            if (players.length >= 12) {
+                showToast('정규 KDK 양식은 최대 12명까지 등록할 수 있습니다.');
+                return;
+            }
+            if (players.some(p => p.name === name)) {
+                showToast('이미 등록된 이름입니다.');
+                return;
+            }
+            players.push({
+                id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name
+            });
+            input.value = '';
+            input.focus();
+            updatePlayerChips();
+            updateSetupHints();
+        }
+
+        function removePlayer(id) {
+            players = players.filter(p => p.id !== id);
+            updatePlayerChips();
+            updateSetupHints();
+        }
+
+        function clearAllPlayers() {
+            players = [];
+            updatePlayerChips();
+            updateSetupHints();
+        }
+
+        function loadSamplePlayers() {
+            players = SAMPLE_NAMES.slice(0, 12).map((name, idx) => ({ id: 'p_sample_' + idx, name }));
+            updatePlayerChips();
+            updateSetupHints();
+            showToast('12명 샘플 명단이 입력되었습니다.');
+        }
+
+        function updatePlayerChips() {
+            const container = document.getElementById('playerChipsContainer');
+            document.getElementById('playerCountTag').textContent = `${players.length} 명`;
+
+            if (players.length === 0) {
+                container.innerHTML = `<div style="width:100%; text-align:center; padding:26px 0; font-size:12px; color:var(--slate-400);">등록된 선수가 없습니다.</div>`;
+                return;
+            }
+
+            container.innerHTML = players.map((p, idx) => `
+                <span class="player-chip">
+                    <span class="player-num">${idx + 1}</span>
+                    <span>${escapeHtml(p.name)}</span>
+                    <button type="button" class="chip-del" aria-label="${escapeHtml(p.name)} 삭제" onclick="removePlayer('${escapeHtml(p.id)}')">×</button>
+                </span>`).join('');
+        }
+
+        function updateSetupHints() {
+            const pCount = players.length;
+            const courtSel = document.getElementById('courtCountSelect');
+            const gamesSel = document.getElementById('gamesPerPlayerSelect');
+            const hintBox = document.getElementById('setupHintBox');
+
+            const notes = [];
+            const selectedCourts = parseInt(courtSel.value, 10);
+            const selectedGames = parseInt(gamesSel.value, 10);
+
+            if (pCount >= 4) {
+                const maxCourts = getMaxCourtsForPlayers(pCount);
+                Array.from(courtSel.options).forEach(opt => {
+                    const v = parseInt(opt.value, 10);
+                    opt.disabled = v > maxCourts;
+                });
+                if (selectedCourts > maxCourts) {
+                    courtSel.value = String(maxCourts);
+                    notes.push(`${pCount}명은 동시 배정 충돌 없이 최대 ${maxCourts}코트까지 가능해 ${maxCourts}코트로 자동 조정했어요.`);
+                }
+            } else {
+                Array.from(courtSel.options).forEach(opt => { opt.disabled = false; });
+            }
+
+            if (pCount === 4 && selectedGames !== 3) {
+                notes.push('4명 경기는 중복 없는 정규 KDK 기준(1인당 3게임)으로 자동 생성됩니다.');
+            } else if (pCount >= 5 && (selectedGames === 5 || selectedGames === 6)) {
+                const total = Math.ceil((pCount * selectedGames) / 4);
+                const remainder = (total * 4) % pCount;
+                notes.push(
+                    remainder === 0
+                        ? `${pCount}명 · ${selectedGames}게임은 총 ${total}경기로 전원 똑같이 배정됩니다.`
+                        : `${pCount}명 · ${selectedGames}게임은 총 ${total}경기로 배정되며, 일부 선수(${remainder}명)는 +1경기 더 뛸 수 있어요 (집계는 상위 ${selectedGames}게임 기준).`
+                );
+            }
+
+            if (notes.length > 0) {
+                hintBox.textContent = 'ℹ️ ' + notes.join('\n');
+                hintBox.className = 'warn-box';
+                hintBox.classList.remove('hidden');
+            } else {
+                hintBox.classList.add('hidden');
+            }
+        }
+
+        // 5·6게임용 스마트 확장 스케줄러: 경기 수 균등 + 중복 파트너 최소화 + 같은 라운드 충돌 방지
+        function buildExtendedSchedule(pCount, courtCount, baseSchedule, targetGames) {
+            const targetTotalMatches = Math.ceil((pCount * targetGames) / 4);
+            if (targetTotalMatches <= baseSchedule.length) {
+                return baseSchedule.slice(0, targetTotalMatches).map(m => m.slice());
+            }
+
+            const schedule = baseSchedule.map(m => m.slice());
+            const playCount = {};
+            const partnerCount = {};
+            const oppCount = {};
+
+            for (let i = 1; i <= pCount; i++) playCount[i] = 0;
+
+            const pairKey = (a, b) => (a < b ? `${a}_${b}` : `${b}_${a}`);
+
+            const recordMatch = (m) => {
+                m.forEach(p => { playCount[p]++; });
+                const pk1 = pairKey(m[0], m[1]);
+                const pk2 = pairKey(m[2], m[3]);
+                partnerCount[pk1] = (partnerCount[pk1] || 0) + 1;
+                partnerCount[pk2] = (partnerCount[pk2] || 0) + 1;
+                [m[0], m[1]].forEach(a => {
+                    [m[2], m[3]].forEach(b => {
+                        const ok = pairKey(a, b);
+                        oppCount[ok] = (oppCount[ok] || 0) + 1;
+                    });
+                });
+            };
+
+            schedule.forEach(recordMatch);
+
+            const chooseBestPairing = (four) => {
+                const [a, b, c, d] = four;
+                const candidates = [
+                    [a, b, c, d],
+                    [a, c, b, d],
+                    [a, d, b, c]
+                ];
+                let best = candidates[0];
+                let bestScore = Infinity;
+                for (const cand of candidates) {
+                    const pPen = (partnerCount[pairKey(cand[0], cand[1])] || 0) * 100
+                               + (partnerCount[pairKey(cand[2], cand[3])] || 0) * 100;
+                    const oPen = (oppCount[pairKey(cand[0], cand[2])] || 0)
+                               + (oppCount[pairKey(cand[0], cand[3])] || 0)
+                               + (oppCount[pairKey(cand[1], cand[2])] || 0)
+                               + (oppCount[pairKey(cand[1], cand[3])] || 0);
+                    const total = pPen + oPen * 5;
+                    if (total < bestScore) {
+                        bestScore = total;
+                        best = cand;
+                    }
+                }
+                return best;
+            };
+
+            while (schedule.length < targetTotalMatches) {
+                const roundStart = Math.floor(schedule.length / courtCount) * courtCount;
+                const busy = new Set();
+                for (let i = roundStart; i < schedule.length; i++) {
+                    schedule[i].forEach(p => busy.add(p));
+                }
+
+                // 현재 라운드에 쉬고 있으면서 누적 게임 수가 가장 적은 선수 4명 선발
+                const available = [];
+                for (let i = 1; i <= pCount; i++) {
+                    if (!busy.has(i)) available.push(i);
+                }
+
+                available.sort((x, y) => {
+                    if (playCount[x] !== playCount[y]) return playCount[x] - playCount[y];
+                    return x - y;
+                });
+
+                // 4명 뽑되 파트너 중복이 최소화되도록 조합 탐색 (상위 후보 중 선택)
+                const pool = available.slice(0, Math.min(available.length, 6));
+                let bestFour = pool.slice(0, 4);
+                let bestMatch = chooseBestPairing(bestFour);
+                let bestTotalCost = Infinity;
+
+                for (let i = 0; i < pool.length - 3; i++) {
+                    for (let j = i + 1; j < pool.length - 2; j++) {
+                        for (let k = j + 1; k < pool.length - 1; k++) {
+                            for (let l = k + 1; l < pool.length; l++) {
+                                const four = [pool[i], pool[j], pool[k], pool[l]];
+                                const match = chooseBestPairing(four);
+                                const gameCost = four.reduce((acc, p) => acc + playCount[p] * playCount[p] * 200, 0);
+                                const partnerCost = (partnerCount[pairKey(match[0], match[1])] || 0) * 100
+                                                  + (partnerCount[pairKey(match[2], match[3])] || 0) * 100;
+                                const oppCost = (oppCount[pairKey(match[0], match[2])] || 0)
+                                              + (oppCount[pairKey(match[0], match[3])] || 0)
+                                              + (oppCount[pairKey(match[1], match[2])] || 0)
+                                              + (oppCount[pairKey(match[1], match[3])] || 0);
+                                const score = gameCost + partnerCost + oppCost * 5;
+                                if (score < bestTotalCost) {
+                                    bestTotalCost = score;
+                                    bestMatch = match;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                schedule.push(bestMatch);
+                recordMatch(bestMatch);
+            }
+
+            return schedule;
+        }
+
+        async function generateAndStartKDK() {
+            const pCount = players.length;
+            let courtCount = parseInt(document.getElementById('courtCountSelect').value, 10);
+            let gamesPerPlayer = parseInt(document.getElementById('gamesPerPlayerSelect').value, 10);
+            const titleInput = document.getElementById('tournamentTitleInput');
+
+            if (pCount < 4 || pCount > 12) {
+                await openModal({
+                    title: '인원 설정 오류',
+                    message: `현재 등록된 참가 인원은 ${pCount}명입니다.\n\nKDK 대진표는 4명부터 12명까지 지원합니다.\n참가 선수를 4명 ~ 12명 사이로 맞춰 주세요.`,
+                    confirmText: '확인'
+                });
+                return;
+            }
+
+            const maxCourts = getMaxCourtsForPlayers(pCount);
+            if (courtCount > maxCourts) {
+                courtCount = maxCourts;
+                document.getElementById('courtCountSelect').value = String(maxCourts);
+            }
+
+            if (pCount === 4) {
+                gamesPerPlayer = 3;
+                document.getElementById('gamesPerPlayerSelect').value = '3';
+            } else if (gamesPerPlayer < 4) {
+                gamesPerPlayer = 4;
+                document.getElementById('gamesPerPlayerSelect').value = '4';
+            }
+
+            let scheduleKey = String(pCount);
+            if (pCount === 12) {
+                scheduleKey = (courtCount === 3) ? '12_3' : '12_2';
+            }
+
+            const baseSchedule = fixedKdkSchedules[scheduleKey];
+            if (!baseSchedule) {
+                await openModal({
+                    title: '대진표 오류',
+                    message: '해당 인원의 KDK 대진표 양식을 찾을 수 없습니다.',
+                    confirmText: '확인'
+                });
+                return;
+            }
+
+            // 선수 무작위 셔플 (Fisher-Yates)
+            const shuffledPlayers = players.slice();
+            for (let i = shuffledPlayers.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledPlayers[i], shuffledPlayers[j]] = [shuffledPlayers[j], shuffledPlayers[i]];
+            }
+
+            const rawSchedule = buildExtendedSchedule(pCount, courtCount, baseSchedule, gamesPerPlayer);
+
+            const matches = rawSchedule.map((m, index) => ({
+                id: 'm_' + (index + 1),
+                matchNum: index + 1,
+                round: Math.floor(index / courtCount) + 1,
+                court: (index % courtCount) + 1,
+                team1: [shuffledPlayers[m[0] - 1], shuffledPlayers[m[1] - 1]],
+                team2: [shuffledPlayers[m[2] - 1], shuffledPlayers[m[3] - 1]],
+                score1: null,
+                score2: null
+            }));
+
+            const dateStr = getTodayStr();
+            const customTitle = titleInput ? titleInput.value.trim() : '';
+            const tourTitle = customTitle || `${dateStr} KDK 경기`;
+
+            activeTournament = {
+                id: 'kdk_' + Date.now(),
+                title: tourTitle,
+                date: dateStr,
+                courtCount,
+                gamesPerPlayer,
+                players: shuffledPlayers,
+                matches,
+                status: 'in_progress'
+            };
+
+            isAdminUnlocked = false;
+            verifiedAdminPin = '';
+            persistActiveTournament();
+            if (serverMode === 'live') {
+                try {
+                    const res = await apiRequest('/api/kdk', {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'upsert', tournament: activeTournament })
+                    });
+                    if (res && res.tournament) {
+                        activeTournament = res.tournament;
+                        lastServerUpdated = res.last_updated || lastServerUpdated;
+                        updateSyncFooter(`🟢 실시간 DB(Upstash) 연결됨 · 최근 갱신 ${lastServerUpdated}`);
+                    }
+                    showToast('KDK 대진표가 실시간 DB에 저장되었습니다!');
+                } catch (err) {
+                    showToast('KDK 대진표가 생성되었습니다! (기기 저장)');
+                }
+            } else {
+                showToast('KDK 대진표가 생성되었습니다!');
+            }
+            switchScreen(3);
+        }
+
+        // --- SCREEN 3 ---
+        function parseValidScore(val) {
+            if (val === '' || val === null || val === undefined) return null;
+            const n = parseInt(val, 10);
+            if (!Number.isFinite(n) || n < 0) return null;
+            return Math.min(99, n);
+        }
+
+        function isMatchComplete(m) {
+            return m.score1 !== null && m.score2 !== null && Number.isFinite(m.score1) && Number.isFinite(m.score2);
+        }
+
+        function renderMatchSchedule() {
+            const container = document.getElementById('roundsContainer');
+            if (!activeTournament || !activeTournament.matches) return;
+
+            updateProgressBar();
+
+            const readOnly = isTournamentReadOnly(activeTournament);
+            const isCompleted = activeTournament.status === 'completed';
+            const lockBanner = document.getElementById('matchLockBanner');
+            const lockText = document.getElementById('matchLockText');
+            const lockBtn = document.getElementById('matchLockBtn');
+            const hintEl = document.getElementById('matchAutosaveHint');
+            const finishBtn = document.getElementById('finishTourBtn');
+
+            if (isCompleted) {
+                lockBanner.classList.remove('hidden');
+                if (isAdminUnlocked) {
+                    lockBanner.classList.add('is-unlocked');
+                    lockText.textContent = '🔓 관리자 수정 모드 (점수 수정 가능)';
+                    lockBtn.textContent = '다시 잠그기';
+                    hintEl.textContent = '⚠️ 수정된 점수는 즉시 자동 저장됩니다. 완료 후 다시 잠그기를 눌러 주세요.';
+                } else {
+                    lockBanner.classList.remove('is-unlocked');
+                    lockText.textContent = '🔒 경기종료 · 열람 전용 (점수 수정 잠김)';
+                    lockBtn.textContent = '관리자 수정';
+                    hintEl.textContent = 'ℹ️ 종료된 경기입니다. 파트너·점수는 자유롭게 볼 수 있고, 수정은 관리자 비밀번호가 필요해요.';
+                }
+                finishBtn.innerHTML = '<span>🏆</span><span>최종 순위 보기</span>';
+            } else {
+                lockBanner.classList.add('hidden');
+                hintEl.textContent = lastSavedTime
+                    ? `💾 경기 진행 중 · 자동 임시 저장됨 (${lastSavedTime})`
+                    : '💾 경기 진행 중 · 점수를 입력하면 자동으로 임시 저장됩니다.';
+                finishBtn.innerHTML = '<span>🏆</span><span>경기 종료 및 최종 순위 보기</span>';
+            }
+
+            const rounds = {};
+            activeTournament.matches.forEach(m => {
+                if (!rounds[m.round]) rounds[m.round] = [];
+                rounds[m.round].push(m);
+            });
+
+            container.innerHTML = Object.keys(rounds).sort((a, b) => a - b).map(rNum => {
+                const roundMatches = rounds[rNum];
+                const playingIds = new Set();
+                roundMatches.forEach(m => {
+                    m.team1.concat(m.team2).forEach(p => playingIds.add(p.id));
+                });
+                const resting = activeTournament.players.filter(p => !playingIds.has(p.id));
+                const restHtml = resting.length > 0
+                    ? `<span class="pill-amber">☕ 휴식: ${resting.map(p => escapeHtml(p.name)).join(', ')}</span>`
+                    : '';
+
+                const cardsHtml = roundMatches.map(m => {
+                    const s1 = m.score1 !== null ? m.score1 : '';
+                    const s2 = m.score2 !== null ? m.score2 : '';
+                    const done = isMatchComplete(m);
+                    const isTie = done && m.score1 === m.score2;
+                    const t1Win = done && m.score1 > m.score2;
+                    const t2Win = done && m.score2 > m.score1;
+
+                    return `
+                        <div class="match-card ${done ? 'is-done' : ''} ${isTie ? 'is-tie' : ''}" id="card_${escapeHtml(m.id)}">
+                            <div class="match-card-head">
+                                <span class="court-pill">${m.court}번 코트</span>
+                                <span style="color:var(--slate-400); font-weight:600;">매치 #${m.matchNum}</span>
+                            </div>
+                            <div class="match-grid">
+                                <div class="team-box ${t1Win ? 'win' : ''}">
+                                    <div class="team-player">${escapeHtml(m.team1[0].name)}</div>
+                                    <div class="team-player">${escapeHtml(m.team1[1].name)}</div>
+                                </div>
+                                <div class="score-pair">
+                                    <input type="number" inputmode="numeric" min="0" max="99" class="score-input" value="${s1}"
+                                        aria-label="매치 ${m.matchNum} 1팀 점수" ${readOnly ? 'disabled' : ''}
+                                        onchange="saveScore('${escapeHtml(m.id)}', 1, this)">
+                                    <span style="color:var(--slate-400); font-weight:800;">:</span>
+                                    <input type="number" inputmode="numeric" min="0" max="99" class="score-input" value="${s2}"
+                                        aria-label="매치 ${m.matchNum} 2팀 점수" ${readOnly ? 'disabled' : ''}
+                                        onchange="saveScore('${escapeHtml(m.id)}', 2, this)">
+                                </div>
+                                <div class="team-box ${t2Win ? 'win' : ''}">
+                                    <div class="team-player">${escapeHtml(m.team2[0].name)}</div>
+                                    <div class="team-player">${escapeHtml(m.team2[1].name)}</div>
+                                </div>
+                            </div>
+                            ${isTie ? `<div class="tie-note">⚠️ 동점입니다. 무승부로 집계됩니다.</div>` : ''}
+                        </div>`;
+                }).join('');
+
+                return `
+                    <div class="round-group">
+                        <div class="row-between" style="flex-wrap:wrap;">
+                            <span class="round-badge">ROUND ${rNum}</span>
+                            ${restHtml}
+                        </div>
+                        <div class="stack" style="gap:8px;">${cardsHtml}</div>
+                    </div>`;
+            }).join('');
+
+            renderMatrixTable();
+        }
+
+        function updateProgressBar() {
+            if (!activeTournament || !activeTournament.matches) return;
+            const total = activeTournament.matches.length;
+            const completed = activeTournament.matches.filter(isMatchComplete).length;
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('progressText').textContent = `${completed} / ${total} 경기 (${percent}%)`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+        }
+
+        async function saveScore(matchId, teamNum, inputEl) {
+            if (serverMode === 'readonly_link') {
+                showToast('열람 전용 링크에서는 점수를 입력할 수 없습니다.');
+                renderMatchSchedule();
+                return;
+            }
+            if (isTournamentReadOnly(activeTournament)) {
+                showToast('종료된 경기입니다. 관리자 비밀번호로 잠금을 해제해 주세요.');
+                renderMatchSchedule();
+                return;
+            }
+            const match = activeTournament.matches.find(m => m.id === matchId);
+            if (!match) return;
+
+            const score = parseValidScore(inputEl.value);
+            inputEl.value = score === null ? '' : String(score);
+            if (teamNum === 1) match.score1 = score;
+            if (teamNum === 2) match.score2 = score;
+
+            persistActiveTournament();
+            renderMatchSchedule();
+
+            if (serverMode === 'live') {
+                try {
+                    const res = await apiRequest('/api/kdk', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            action: 'score',
+                            id: activeTournament.id,
+                            matchId,
+                            teamNum,
+                            score,
+                            pin: verifiedAdminPin
+                        })
+                    });
+                    if (res && res.tournament) {
+                        activeTournament = res.tournament;
+                        const idx = savedTournaments.findIndex(t => t.id === activeTournament.id);
+                        if (idx >= 0) savedTournaments[idx] = JSON.parse(JSON.stringify(activeTournament));
+                        lastServerUpdated = res.last_updated || lastServerUpdated;
+                        updateSyncFooter(`🟢 실시간 DB(Upstash) 연결됨 · 최근 갱신 ${lastServerUpdated}`);
+                        renderMatchSchedule();
+                    }
+                    showToast(score !== null && isMatchComplete(match) && match.score1 === match.score2
+                        ? '동점 점수 저장됨 (실시간 DB 동기화)'
+                        : '점수가 실시간 DB에 자동 저장되었습니다!');
+                } catch (err) {
+                    showToast((err.data && err.data.message) || '서버 저장에 실패했습니다. 새로고침 후 다시 시도해 주세요.');
+                }
+            } else {
+                showToast(score !== null && isMatchComplete(match) && match.score1 === match.score2
+                    ? '동점 점수가 저장되었습니다 (무승부).'
+                    : '점수가 저장되었습니다.');
+            }
+        }
+
+        function switchMatchView(view) {
+            const cardsView = document.getElementById('matchCardsView');
+            const matrixView = document.getElementById('matchMatrixView');
+            const tabCard = document.getElementById('tabBtnCard');
+            const tabMatrix = document.getElementById('tabBtnMatrix');
+
+            if (view === 'cards') {
+                cardsView.classList.remove('hidden');
+                matrixView.classList.add('hidden');
+                tabCard.classList.add('active');
+                tabMatrix.classList.remove('active');
+                renderMatchSchedule();
+            } else {
+                cardsView.classList.add('hidden');
+                matrixView.classList.remove('hidden');
+                tabCard.classList.remove('active');
+                tabMatrix.classList.add('active');
+                renderMatrixTable();
+            }
+        }
+
+        function renderMatrixTable() {
+            const headerRow = document.getElementById('matrixHeaderRow');
+            const tableBody = document.getElementById('matrixTableBody');
+            if (!activeTournament || !activeTournament.matches) return;
+
+            const rounds = [...new Set(activeTournament.matches.map(m => m.round))].sort((a, b) => a - b);
+
+            headerRow.innerHTML = `<th class="sticky-col">순번</th><th class="name-col">이름</th>` +
+                rounds.map(r => `<th>R${r}</th>`).join('');
+
+            tableBody.innerHTML = activeTournament.players.map((p, idx) => {
+                const cells = rounds.map(r => {
+                    const match = activeTournament.matches.find(m => m.round === r &&
+                        (m.team1.some(tp => tp.id === p.id) || m.team2.some(tp => tp.id === p.id)));
+                    if (!match) {
+                        return `<td style="color:var(--slate-300);">-</td>`;
+                    }
+                    const isTeam1 = match.team1.some(tp => tp.id === p.id);
+                    const partner = isTeam1
+                        ? match.team1.find(tp => tp.id !== p.id)
+                        : match.team2.find(tp => tp.id !== p.id);
+                    const pName = partner ? escapeHtml(partner.name) : '';
+
+                    if (isMatchComplete(match)) {
+                        const myScore = isTeam1 ? match.score1 : match.score2;
+                        const oppScore = isTeam1 ? match.score2 : match.score1;
+                        const color = myScore > oppScore ? 'var(--pickle-700)' : myScore < oppScore ? 'var(--rose-600)' : 'var(--amber-700)';
+                        return `
+                            <td>
+                                <div style="font-size:11px; color:var(--slate-700);">${pName}</div>
+                                <div style="font-size:12px; font-weight:800; color:${color};">${myScore}:${oppScore}</div>
+                            </td>`;
+                    }
+                    return `
+                        <td style="background:#fffdf5;">
+                            <div style="font-size:11px; color:var(--slate-700);">${pName}</div>
+                            <div style="font-size:10px; font-weight:700; color:var(--amber-600);">대기</div>
+                        </td>`;
+                }).join('');
+
+                return `
+                    <tr>
+                        <td class="sticky-col">${idx + 1}</td>
+                        <td class="name-col">${escapeHtml(p.name)}</td>
+                        ${cells}
+                    </tr>`;
+            }).join('');
+        }
+
+        // --- SCREEN 4 ---
+        function calculateLeaderboardStats(tournament) {
+            if (!tournament || !tournament.players) return [];
+
+            const targetGames = tournament.gamesPerPlayer || (tournament.players.length === 4 ? 3 : 4);
+            const statsMap = {};
+
+            tournament.players.forEach(p => {
+                statsMap[p.id] = {
+                    id: p.id,
+                    name: p.name,
+                    wins: 0,
+                    losses: 0,
+                    draws: 0,
+                    totalGames: 0,
+                    pointsFor: 0,
+                    pointsAgainst: 0,
+                    diff: 0
+                };
+            });
+
+            tournament.players.forEach(p => {
+                const playerMatches = (tournament.matches || []).filter(m =>
+                    (m.team1.some(tp => tp.id === p.id) || m.team2.some(tp => tp.id === p.id)) &&
+                    isMatchComplete(m)
+                );
+
+                playerMatches.slice(0, targetGames).forEach(m => {
+                    const isTeam1 = m.team1.some(tp => tp.id === p.id);
+                    const myScore = isTeam1 ? parseInt(m.score1, 10) : parseInt(m.score2, 10);
+                    const oppScore = isTeam1 ? parseInt(m.score2, 10) : parseInt(m.score1, 10);
+                    if (!Number.isFinite(myScore) || !Number.isFinite(oppScore)) return;
+
+                    const st = statsMap[p.id];
+                    st.totalGames++;
+                    st.pointsFor += myScore;
+                    st.pointsAgainst += oppScore;
+                    if (myScore > oppScore) st.wins++;
+                    else if (oppScore > myScore) st.losses++;
+                    else st.draws++;
+                });
+            });
+
+            Object.values(statsMap).forEach(st => {
+                st.diff = st.pointsFor - st.pointsAgainst;
+            });
+
+            function getHeadToHeadWinner(p1Id, p2Id) {
+                let p1Wins = 0, p2Wins = 0;
+                (tournament.matches || []).forEach(m => {
+                    if (!isMatchComplete(m)) return;
+                    const s1 = parseInt(m.score1, 10);
+                    const s2 = parseInt(m.score2, 10);
+                    const p1InT1 = m.team1.some(p => p.id === p1Id);
+                    const p1InT2 = m.team2.some(p => p.id === p1Id);
+                    const p2InT1 = m.team1.some(p => p.id === p2Id);
+                    const p2InT2 = m.team2.some(p => p.id === p2Id);
+                    if (p1InT1 && p2InT2) {
+                        if (s1 > s2) p1Wins++;
+                        else if (s2 > s1) p2Wins++;
+                    } else if (p1InT2 && p2InT1) {
+                        if (s2 > s1) p1Wins++;
+                        else if (s1 > s2) p2Wins++;
+                    }
+                });
+                return p2Wins - p1Wins;
+            }
+
+            return Object.values(statsMap).sort((a, b) => {
+                if (b.wins !== a.wins) return b.wins - a.wins;
+                if (b.diff !== a.diff) return b.diff - a.diff;
+                if (b.pointsFor !== a.pointsFor) return b.pointsFor - a.pointsFor;
+                return getHeadToHeadWinner(a.id, b.id);
+            });
+        }
+
+        function renderLeaderboard() {
+            const stats = calculateLeaderboardStats(activeTournament);
+            const podiumContainer = document.getElementById('podiumContainer');
+            const leaderboardBody = document.getElementById('leaderboardBody');
+            const tourTitle = activeTournament.title || `${activeTournament.date} KDK 경기`;
+            const targetGames = activeTournament.gamesPerPlayer || (activeTournament.players.length === 4 ? 3 : 4);
+
+            document.getElementById('resultDateText').textContent = `${tourTitle} (1인당 상위 ${targetGames}게임 기준 집계)`;
+            const backText = document.getElementById('rankToScheduleText');
+            if (backText) {
+                backText.textContent = (activeTournament.status === 'completed' && !isAdminUnlocked)
+                    ? '대진표 및 경기 기록 보기 (열람 전용)'
+                    : '대진표 및 점수 수정하러 가기';
+            }
+
+            if (stats.length >= 3) {
+                const fmt = (s) => `${s.wins}승 (${s.diff >= 0 ? '+' : ''}${s.diff})`;
+                podiumContainer.innerHTML = `
+                    <div class="podium-col">
+                        <span class="podium-name" style="color:var(--slate-200);">${escapeHtml(stats[1].name)}</span>
+                        <div class="podium-step podium-2">
+                            <span style="font-size:20px;">2</span>
+                            <span style="font-size:10px;">${fmt(stats[1])}</span>
+                        </div>
+                    </div>
+                    <div class="podium-col">
+                        <span style="font-size:18px; line-height:1; margin-bottom:2px;">👑</span>
+                        <span class="podium-name" style="color:var(--accent); font-size:13px;">${escapeHtml(stats[0].name)}</span>
+                        <div class="podium-step podium-1">
+                            <span style="font-size:24px;">1</span>
+                            <span style="font-size:11px;">${fmt(stats[0])}</span>
+                        </div>
+                    </div>
+                    <div class="podium-col">
+                        <span class="podium-name" style="color:#fde68a;">${escapeHtml(stats[2].name)}</span>
+                        <div class="podium-step podium-3">
+                            <span style="font-size:20px;">3</span>
+                            <span style="font-size:10px;">${fmt(stats[2])}</span>
+                        </div>
+                    </div>`;
+            } else {
+                podiumContainer.innerHTML = `<p style="font-size:12px; color:var(--slate-300); margin:0;">참가자가 3명 이상이어야 단상이 표시됩니다.</p>`;
+            }
+
+            leaderboardBody.innerHTML = stats.map((st, idx) => {
+                let rankHtml = `<span style="font-weight:700; color:var(--slate-600);">${idx + 1}</span>`;
+                if (idx === 0) rankHtml = `<span class="rank-badge rank-1">1</span>`;
+                if (idx === 1) rankHtml = `<span class="rank-badge rank-2">2</span>`;
+                if (idx === 2) rankHtml = `<span class="rank-badge rank-3">3</span>`;
+
+                const diffHtml = st.diff > 0
+                    ? `<span style="color:var(--pickle-700); font-weight:800;">+${st.diff}</span>`
+                    : st.diff < 0
+                        ? `<span style="color:var(--rose-600); font-weight:800;">${st.diff}</span>`
+                        : `<span style="color:var(--slate-400);">0</span>`;
+
+                const drawPart = st.draws > 0 ? ` <span style="color:var(--amber-700); font-size:10px;">${st.draws}무</span>` : '';
+
+                return `
+                    <tr>
+                        <td>${rankHtml}</td>
+                        <td style="text-align:left; font-weight:700; color:var(--slate-800);">${escapeHtml(st.name)}</td>
+                        <td style="white-space:nowrap;">
+                            <span style="color:var(--pickle-700); font-weight:800;">${st.wins}승</span>
+                            <span style="color:var(--slate-400); font-size:10px;">${st.losses}패</span>${drawPart}
+                        </td>
+                        <td style="color:var(--slate-600);">${st.pointsFor}</td>
+                        <td style="color:var(--slate-400);">${st.pointsAgainst}</td>
+                        <td>${diffHtml}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        async function finishTournament() {
+            if (!activeTournament || !activeTournament.matches) return;
+            if (activeTournament.status === 'completed' && !isAdminUnlocked) {
+                switchScreen(4);
+                return;
+            }
+            const unrecorded = activeTournament.matches.filter(m => !isMatchComplete(m));
+
+            if (unrecorded.length > 0) {
+                const ok = await openModal({
+                    title: '미입력 경기 확인',
+                    message: `아직 점수가 입력되지 않은 경기가 ${unrecorded.length}개 있습니다.\n이대로 경기를 종료하고 순위를 확인하시겠습니까?`,
+                    confirmText: '종료 및 순위 보기',
+                    cancelText: '돌아가기'
+                });
+                if (!ok) return;
+            }
+
+            activeTournament.status = 'completed';
+            if (serverMode === 'live') {
+                try {
+                    const res = await apiRequest('/api/kdk', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            action: 'finish',
+                            id: activeTournament.id,
+                            pin: verifiedAdminPin
+                        })
+                    });
+                    if (res && res.tournament) {
+                        activeTournament = res.tournament;
+                        lastServerUpdated = res.last_updated || lastServerUpdated;
+                        updateSyncFooter(`🟢 실시간 DB(Upstash) 연결됨 · 최근 갱신 ${lastServerUpdated}`);
+                    }
+                } catch (err) {
+                    showToast((err.data && err.data.message) || '종료 처리 중 오류가 발생했습니다.');
+                }
+            }
+            isAdminUnlocked = false;
+            verifiedAdminPin = '';
+            persistActiveTournament();
+            showToast('경기가 종료되어 열람 전용으로 잠겼습니다!');
+            switchScreen(4);
+        }
+
+        function saveAndReturnHome() {
+            isAdminUnlocked = false;
+            verifiedAdminPin = '';
+            persistActiveTournament();
+            showToast('경기가 저장되었습니다.');
+            switchScreen(1);
+        }
+
+        async function copyKakaoResult() {
+            const stats = calculateLeaderboardStats(activeTournament);
+            if (stats.length === 0) {
+                showToast('복사할 경기 기록이 없습니다.');
+                return;
+            }
+
+            const targetGames = activeTournament.gamesPerPlayer || (activeTournament.players.length === 4 ? 3 : 4);
+            let text = `[🏆 ${activeTournament.title || '피클볼 KDK 경기'} 최종 결과]\n`;
+            text += `📅 일자: ${activeTournament.date}\n`;
+            text += `👥 참가: ${activeTournament.players.length}명 (${activeTournament.courtCount}코트)\n`;
+            text += `🎯 집계: 1인당 상위 ${targetGames}게임 기준\n`;
+            text += `---------------------------\n`;
+
+            stats.forEach((st, idx) => {
+                const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : `${idx + 1}위 `;
+                const diffSign = st.diff >= 0 ? `+${st.diff}` : `${st.diff}`;
+                const drawTxt = st.draws > 0 ? ` ${st.draws}무` : '';
+                text += `${medal}${st.name}: ${st.wins}승 ${st.losses}패${drawTxt} (득실 ${diffSign})\n`;
+            });
+
+            text += `---------------------------\n#피클볼 #KDK #경기결과`;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showToast('카톡용 결과가 복사되었습니다!');
+                    return;
+                } catch (e) {
+                    // Fallback below
+                }
+            }
+
+            await openModal({
+                title: '카톡 결과 직접 복사',
+                message: '자동 복사가 지원되지 않는 환경입니다.\n아래 내용을 길게 눌러 전체 복사해 주세요.',
+                copyText: text,
+                confirmText: '닫기'
+            });
+        }
+
+        function exportToCSV() {
+            const stats = calculateLeaderboardStats(activeTournament);
+            if (stats.length === 0) {
+                showToast('내보낼 경기 기록이 없습니다.');
+                return;
+            }
+
+            const csvEsc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+            let csvContent = '\uFEFF순위,이름,승,패,무,집계게임수,득점,실점,득실차\n';
+            stats.forEach((st, idx) => {
+                csvContent += `${idx + 1},${csvEsc(st.name)},${st.wins},${st.losses},${st.draws},${st.totalGames},${st.pointsFor},${st.pointsAgainst},${st.diff}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `피클볼_KDK_결과_${activeTournament.date}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('CSV 파일 다운로드가 시작되었습니다.');
+        }
+    </script>
+</body>
+</html>
