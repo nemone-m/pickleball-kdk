@@ -958,6 +958,11 @@
         .rank-1 { background: var(--yellow-400); color: var(--slate-900); }
         .rank-2 { background: var(--amber-600); color: #fff; }
         .rank-3 { background: var(--slate-300); color: var(--slate-900); }
+        .age-order-input::placeholder {
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 12px;
+        }
 
         /* SVG ICON POLISH */
         .brand-badge {
@@ -3107,7 +3112,7 @@
                             </div>
                             <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                                 <span style="font-size:12px; font-weight:800; color:#92400e; white-space:nowrap;">나이순</span>
-                                <input type="text" inputmode="numeric" maxlength="2" data-tie-group="${gIdx}" data-player-id="${escapeHtml(st.id)}" value="${st.ageOrder >= 1 ? st.ageOrder : ''}" placeholder="1" class="input" style="width:54px; text-align:center; padding:6px 4px; font-size:14px; font-weight:800; flex-shrink:0;">
+                                <input type="text" inputmode="numeric" maxlength="2" data-tie-group="${gIdx}" data-player-id="${escapeHtml(st.id)}" value="${st.ageOrder >= 1 ? st.ageOrder : ''}" placeholder="1,2.." class="input age-order-input" style="width:62px; text-align:center; padding:6px 4px; font-size:14px; font-weight:800; color:#0f172a; flex-shrink:0;">
                             </div>
                         </div>
                     `).join('');
