@@ -3105,7 +3105,10 @@
                                 <div style="font-size:13.5px; font-weight:800; color:#0f172a;">${escapeHtml(st.name)}</div>
                                 <div style="font-size:11px; color:#b45309; font-weight:700;">${st.wins}승 · 득실 ${st.diff >= 0 ? '+' : ''}${st.diff}</div>
                             </div>
-                            <input type="text" inputmode="numeric" maxlength="2" data-tie-group="${gIdx}" data-player-id="${escapeHtml(st.id)}" value="${st.ageOrder >= 1 ? st.ageOrder : ''}" placeholder="1, 2, 3" class="input" style="width:92px; text-align:center; padding:7px 8px; font-size:14px; font-weight:800; flex-shrink:0;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                <span style="font-size:12px; font-weight:800; color:#92400e; white-space:nowrap;">나이순</span>
+                                <input type="text" inputmode="numeric" maxlength="2" data-tie-group="${gIdx}" data-player-id="${escapeHtml(st.id)}" value="${st.ageOrder >= 1 ? st.ageOrder : ''}" placeholder="1" class="input" style="width:54px; text-align:center; padding:6px 4px; font-size:14px; font-weight:800; flex-shrink:0;">
+                            </div>
                         </div>
                     `).join('');
                     return header + rows;
