@@ -869,18 +869,18 @@
         .podium-card {
             background: linear-gradient(180deg, var(--pickle-900) 0%, var(--slate-900) 100%);
             color: #fff;
-            border-radius: 18px;
-            padding: 20px 16px 14px;
+            border-radius: 14px;
+            padding: 10px 12px 0;
             text-align: center;
-            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
         }
 
         .podium-row {
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            gap: 10px;
-            padding-top: 10px;
+            gap: 8px;
+            padding-top: 2px;
         }
 
         .podium-col {
@@ -891,10 +891,10 @@
         }
 
         .podium-name {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
-            margin-bottom: 5px;
-            max-width: 96px;
+            margin-bottom: 2px;
+            max-width: 92px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -905,29 +905,31 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            border-radius: 10px 10px 0 0;
+            gap: 1px;
+            border-radius: 8px 8px 0 0;
             font-weight: 800;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-            padding: 6px 4px;
+            line-height: 1.05;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+            padding: 3px 4px;
         }
 
         .podium-1 {
-            width: 88px;
-            height: 112px;
+            width: 96px;
+            height: 54px;
             background: var(--accent);
             color: var(--slate-900);
         }
 
         .podium-2 {
-            width: 76px;
-            height: 84px;
+            width: 84px;
+            height: 44px;
             background: var(--slate-300);
             color: var(--slate-900);
         }
 
         .podium-3 {
-            width: 76px;
-            height: 68px;
+            width: 84px;
+            height: 38px;
             background: var(--amber-600);
             color: #fff;
         }
@@ -1093,11 +1095,21 @@
             color: #b91c1c !important;
             border: 1.5px solid #ef4444 !important;
         }
+        @keyframes playingBorderBlink {
+            0%, 100% {
+                border-color: #d97706;
+                box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55);
+            }
+            50% {
+                border-color: #fef08a;
+                box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.28);
+            }
+        }
         .status-text.is-playing {
-            background: #f97316 !important;
-            color: #ffffff !important;
-            border: 1.5px solid #ea580c !important;
-            box-shadow: 0 1px 4px rgba(249, 115, 22, 0.30) !important;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+            color: #451a03 !important;
+            border: 2px solid #d97706 !important;
+            animation: playingBorderBlink 1.35s ease-in-out infinite !important;
         }
         .saved-title-big {
             font-size: 15px;
@@ -1590,19 +1602,32 @@
 
             <!-- SCREEN 4: RANKINGS -->
             <section id="screen4" class="stack hidden">
-                <div class="podium-card">
-                    <h2 style="margin:0 0 4px; font-size:20px; font-weight:900; color:var(--accent);">🏆 최종 경기 결과 🏆</h2>
-                    <p id="resultDateText" style="margin:0 0 12px; font-size:12px; color:var(--slate-300);">KDK 토너먼트</p>
+                <div id="tieBirthCard" class="card stack hidden" style="border: 2px solid #f59e0b; background: #fffbeb; padding: 14px;">
+                    <div>
+                        <h3 style="margin:0 0 4px; font-size:15px; font-weight:900; color:#92400e;">🎂 동률자 생년월일 입력 (나이순 결정)</h3>
+                        <p style="margin:0; font-size:12px; line-height:1.45; color:#78350f;">승·득실차가 같은 선수가 있습니다. 생년월일 8자리(예: <b>19710102</b>)를 입력하면 연장자순으로 최종 순위와 기록 상세가 표시됩니다.</p>
+                    </div>
+                    <div id="tieBirthInputs" class="stack" style="gap:8px;"></div>
+                    <div class="stack" style="gap:6px; padding-top:2px;">
+                        <button type="button" class="btn btn-dark btn-full" onclick="applyTieBirthDates()">생년월일 적용 및 순위 보기</button>
+                        <button type="button" class="btn-chip" style="justify-content:center; width:100%; background:#fff; color:#64748b;" onclick="skipTieBirthPrompt()">나중에 입력 (공동 순위로 먼저 보기)</button>
+                    </div>
+                </div>
+
+                <div id="podiumCard" class="podium-card">
+                    <h2 style="margin:0 0 2px; font-size:15px; font-weight:900; color:var(--accent);">최종 경기 결과</h2>
+                    <p id="resultDateText" style="margin:0 0 6px; font-size:11px; color:var(--slate-300);">KDK 토너먼트</p>
                     <div id="podiumContainer" class="podium-row"></div>
                 </div>
 
-                <div class="card" style="padding:0; overflow:hidden;">
-                    <div class="row-between" style="padding:13px 14px; background:var(--slate-50); border-bottom:1px solid var(--slate-200); flex-wrap:wrap;">
+                <div id="leaderboardTableCard" class="card" style="padding:0; overflow:hidden;">
+                    <div class="row-between" style="padding:13px 14px; background:var(--slate-50); border-bottom:1px solid var(--slate-200); flex-wrap:wrap; gap:6px;">
                         <div>
                             <h3 style="margin:0; font-size:14px; font-weight:800;">전체 순위 및 기록 상세</h3>
-                            <span style="font-size:11px; color:var(--slate-500);">승 &gt; 득실차 &gt; 다득점 &gt; 승자승</span>
+                            <span style="font-size:11px; color:var(--slate-500);">승 &gt; 득실차 &gt; 나이순 (생년월일)</span>
                         </div>
                         <div class="row" style="gap:6px;">
+                            <button type="button" id="editTieBirthBtn" class="btn-chip hidden" style="background:#fffbeb; color:#92400e; border-color:#fcd34d; padding:6px 10px; font-size:11.5px;" onclick="reopenTieBirthPrompt()">🎂 생년월일 수정</button>
                             <button type="button" class="btn btn-sm btn-kakao" onclick="copyKakaoResult()">💬 카톡 복사</button>
                         </div>
                     </div>
@@ -2938,20 +2963,142 @@
                 return p2Wins - p1Wins;
             }
 
+            // Attach saved birthDate (YYYYMMDD) from players array
+            (tournament.players || []).forEach(p => {
+                if (statsMap[p.id]) {
+                    statsMap[p.id].birthDate = String(p.birthDate || '').replace(/[^0-9]/g, '');
+                }
+            });
+
             return Object.values(statsMap).sort((a, b) => {
                 if (b.wins !== a.wins) return b.wins - a.wins;
                 if (b.diff !== a.diff) return b.diff - a.diff;
-                if (b.pointsFor !== a.pointsFor) return b.pointsFor - a.pointsFor;
-                return getHeadToHeadWinner(a.id, b.id);
+                const aValid = isValidBirthDate(a.birthDate);
+                const bValid = isValidBirthDate(b.birthDate);
+                if (aValid && bValid && a.birthDate !== b.birthDate) {
+                    return Number(a.birthDate) - Number(b.birthDate); // 연장자(숫자 작은 생년월일) 우선
+                }
+                if (aValid && !bValid) return -1;
+                if (!aValid && bValid) return 1;
+                return 0;
             });
         }
 
-        function renderLeaderboard() {
+        let skipTieBirthPromptId = '';
+
+        function isValidBirthDate(val) {
+            const s = String(val || '').replace(/[^0-9]/g, '');
+            if (!/^\d{8}$/.test(s)) return false;
+            const y = Number(s.slice(0, 4));
+            const m = Number(s.slice(4, 6));
+            const d = Number(s.slice(6, 8));
+            return y >= 1900 && y <= 2027 && m >= 1 && m <= 12 && d >= 1 && d <= 31;
+        }
+
+        function getTieGroups(stats) {
+            const map = {};
+            stats.forEach(st => {
+                const key = `${st.wins}_${st.diff}`;
+                if (!map[key]) map[key] = [];
+                map[key].push(st);
+            });
+            return Object.values(map).filter(group => group.length >= 2);
+        }
+
+        function hasMissingTieBirthDates(stats) {
+            const groups = getTieGroups(stats);
+            return groups.some(g => g.some(st => !isValidBirthDate(st.birthDate)));
+        }
+
+        function skipTieBirthPrompt() {
+            if (activeTournament && activeTournament.id) {
+                skipTieBirthPromptId = activeTournament.id;
+            }
+            renderLeaderboard();
+        }
+
+        function reopenTieBirthPrompt() {
+            skipTieBirthPromptId = '';
+            renderLeaderboard(true);
+        }
+
+        async function applyTieBirthDates() {
+            if (!activeTournament) return;
+            const inputs = document.querySelectorAll('#tieBirthInputs input[data-player-id]');
+            const updates = {};
+            for (const inp of inputs) {
+                const pid = inp.getAttribute('data-player-id');
+                const val = String(inp.value || '').replace(/[^0-9]/g, '');
+                if (!isValidBirthDate(val)) {
+                    showToast('생년월일 8자리(예: 19710102)를 정확히 입력해 주세요.');
+                    inp.focus();
+                    return;
+                }
+                updates[pid] = val;
+            }
+            (activeTournament.players || []).forEach(p => {
+                if (updates[p.id]) p.birthDate = updates[p.id];
+            });
+            skipTieBirthPromptId = '';
+            persistActiveTournament();
+            if (serverMode === 'live' && activeTournament.status !== 'completed') {
+                try {
+                    await apiRequest('/api/kdk', {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'upsert', tournament: activeTournament })
+                    });
+                } catch (e) { /* keep local copy */ }
+            } else if (serverMode === 'live' && activeTournament.status === 'completed' && isAdminUnlocked && verifiedAdminPin) {
+                try {
+                    await apiRequest('/api/kdk', {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'upsert', tournament: activeTournament, pin: verifiedAdminPin })
+                    });
+                } catch (e) { /* keep local copy */ }
+            }
+            showToast('생년월일이 적용되어 나이순 순위가 표시됩니다!');
+            renderLeaderboard(false);
+        }
+
+        function renderLeaderboard(forceShowBirthPrompt) {
             const stats = calculateLeaderboardStats(activeTournament);
             const podiumContainer = document.getElementById('podiumContainer');
             const leaderboardBody = document.getElementById('leaderboardBody');
+            const tieBirthCard = document.getElementById('tieBirthCard');
+            const tieBirthInputs = document.getElementById('tieBirthInputs');
+            const podiumCard = document.getElementById('podiumCard');
+            const tableCard = document.getElementById('leaderboardTableCard');
+            const editTieBirthBtn = document.getElementById('editTieBirthBtn');
             const tourTitle = activeTournament.title || `${activeTournament.date} KDK 경기`;
             const targetGames = activeTournament.gamesPerPlayer || (activeTournament.players.length === 4 ? 3 : 4);
+
+            const tieGroups = getTieGroups(stats);
+            const hasTies = tieGroups.length > 0;
+            const needBirthInput = hasTies && (forceShowBirthPrompt === true || (hasMissingTieBirthDates(stats) && skipTieBirthPromptId !== activeTournament.id));
+
+            if (editTieBirthBtn) {
+                editTieBirthBtn.classList.toggle('hidden', !hasTies);
+            }
+
+            if (needBirthInput && tieBirthCard && tieBirthInputs) {
+                const tiedPlayers = tieGroups.flat();
+                tieBirthInputs.innerHTML = tiedPlayers.map(st => `
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #fde68a; border-radius:10px; padding:8px 10px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:13.5px; font-weight:800; color:#0f172a;">${escapeHtml(st.name)}</div>
+                            <div style="font-size:11px; color:#b45309; font-weight:700;">${st.wins}승 · 득실 ${st.diff >= 0 ? '+' : ''}${st.diff}</div>
+                        </div>
+                        <input type="text" inputmode="numeric" maxlength="8" data-player-id="${escapeHtml(st.id)}" value="${escapeHtml(st.birthDate || '')}" placeholder="예: 19710102" class="input" style="width:136px; text-align:center; padding:7px 8px; font-size:13px; font-weight:700; flex-shrink:0;">
+                    </div>
+                `).join('');
+                tieBirthCard.classList.remove('hidden');
+                if (podiumCard) podiumCard.classList.add('hidden');
+                if (tableCard) tableCard.classList.add('hidden');
+            } else {
+                if (tieBirthCard) tieBirthCard.classList.add('hidden');
+                if (podiumCard) podiumCard.classList.remove('hidden');
+                if (tableCard) tableCard.classList.remove('hidden');
+            }
 
             document.getElementById('resultDateText').textContent = `${tourTitle} (1인당 상위 ${targetGames}게임 기준 집계)`;
             const rankPrimaryBtn = document.getElementById('rankPrimaryBtn');
@@ -2999,34 +3146,50 @@
                     <div class="podium-col">
                         <span class="podium-name" style="color:var(--slate-200);">${escapeHtml(stats[1].name)}</span>
                         <div class="podium-step podium-2">
-                            <span style="font-size:20px;">2</span>
-                            <span style="font-size:10px;">${fmt(stats[1])}</span>
+                            <span style="font-size:15px;">2</span>
+                            <span style="font-size:9.5px;">${fmt(stats[1])}</span>
                         </div>
                     </div>
                     <div class="podium-col">
-                        <span style="font-size:18px; line-height:1; margin-bottom:2px;">👑</span>
-                        <span class="podium-name" style="color:var(--accent); font-size:13px;">${escapeHtml(stats[0].name)}</span>
+                        <span class="podium-name" style="color:var(--accent); font-size:12px;">${escapeHtml(stats[0].name)}</span>
                         <div class="podium-step podium-1">
-                            <span style="font-size:24px;">1</span>
-                            <span style="font-size:11px;">${fmt(stats[0])}</span>
+                            <span style="font-size:17px;">1</span>
+                            <span style="font-size:10px;">${fmt(stats[0])}</span>
                         </div>
                     </div>
                     <div class="podium-col">
                         <span class="podium-name" style="color:#fde68a;">${escapeHtml(stats[2].name)}</span>
                         <div class="podium-step podium-3">
-                            <span style="font-size:20px;">3</span>
-                            <span style="font-size:10px;">${fmt(stats[2])}</span>
+                            <span style="font-size:14px;">3</span>
+                            <span style="font-size:9.5px;">${fmt(stats[2])}</span>
                         </div>
                     </div>`;
             } else {
                 podiumContainer.innerHTML = `<p style="font-size:12px; color:var(--slate-300); margin:0;">참가자가 3명 이상이어야 단상이 표시됩니다.</p>`;
             }
 
+            let displayRank = 1;
             leaderboardBody.innerHTML = stats.map((st, idx) => {
-                let rankHtml = `<span style="font-weight:700; color:var(--slate-600);">${idx + 1}</span>`;
-                if (idx === 0) rankHtml = `<span class="rank-badge rank-1">1</span>`;
-                if (idx === 1) rankHtml = `<span class="rank-badge rank-2">2</span>`;
-                if (idx === 2) rankHtml = `<span class="rank-badge rank-3">3</span>`;
+                let isSameRankAsPrev = false;
+                if (idx > 0) {
+                    const prev = stats[idx - 1];
+                    const sameScore = prev.wins === st.wins && prev.diff === st.diff;
+                    const resolvedByBirth = isValidBirthDate(prev.birthDate) && isValidBirthDate(st.birthDate) && prev.birthDate !== st.birthDate;
+                    isSameRankAsPrev = sameScore && !resolvedByBirth;
+                    if (!isSameRankAsPrev) displayRank = idx + 1;
+                }
+                const next = stats[idx + 1];
+                const isSameRankAsNext = next && next.wins === st.wins && next.diff === st.diff && !(isValidBirthDate(st.birthDate) && isValidBirthDate(next.birthDate) && st.birthDate !== next.birthDate);
+                const isTiedRow = isSameRankAsPrev || isSameRankAsNext;
+
+                let rankHtml = `<span style="font-weight:700; color:var(--slate-600);">${isTiedRow ? '공동 ' : ''}${displayRank}</span>`;
+                if (!isTiedRow) {
+                    if (displayRank === 1) rankHtml = `<span class="rank-badge rank-1">1</span>`;
+                    if (displayRank === 2) rankHtml = `<span class="rank-badge rank-2">2</span>`;
+                    if (displayRank === 3) rankHtml = `<span class="rank-badge rank-3">3</span>`;
+                } else if (displayRank <= 3) {
+                    rankHtml = `<span style="display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:2px 6px;white-space:nowrap;">공동 ${displayRank}</span>`;
+                }
 
                 const diffHtml = st.diff > 0
                     ? `<span style="color:var(--pickle-700); font-weight:800;">+${st.diff}</span>`
