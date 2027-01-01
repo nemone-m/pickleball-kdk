@@ -4,7 +4,7 @@
 //   UPSTASH_REDIS_REST_URL   (or KV_REST_API_URL)
 //   UPSTASH_REDIS_REST_TOKEN (or KV_REST_API_TOKEN)
 // Optional Env Var:
-//   ADMIN_PIN (default: "1234")
+//   ADMIN_PIN (default: "4321")
 
 const REDIS_KEY = "pickleball_kdk:tournaments:v1";
 
@@ -20,7 +20,7 @@ function getRedisConfig() {
 }
 
 function getAdminPin() {
-  return String(process.env.ADMIN_PIN || "1234").trim();
+  return String(process.env.ADMIN_PIN || "4321").trim();
 }
 
 function nowKstString() {
@@ -281,17 +281,47 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    if (action === "set_age_order") {
+      const id = String(body.id || "").trim();
+      const idx = list.findIndex((t) => t && t.id === id);
+      if (idx < 0) {
+        return res.status(404).json({ ok: false, error: "not_found" });
+      }
+      const orders = body.ageOrders && typeof body.ageOrders === "object" ? body.ageOrders : {};
+      const players = Array.isArray(list[idx].players) ? list[idx].players : [];
+      for (const p of players) {
+        if (!p || !p.id) continue;
+        if (Object.prototype.hasOwnProperty.call(orders, p.id)) {
+          const n = parseInt(orders[p.id], 10);
+          if (Number.isFinite(n) && n >= 1 && n <= 99) {
+            p.ageOrder = n;
+          } else {
+            delete p.ageOrder;
+          }
+        }
+      }
+      list[idx].players = players;
+      list[idx].updatedAt = ts;
+      await saveTournaments(list);
+      return res.status(200).json({
+        ok: true,
+        tournament: list[idx],
+        tournaments: list,
+        last_updated: ts,
+      });
+    }
+
     if (action === "delete") {
       const id = String(body.id || "").trim();
       const idx = list.findIndex((t) => t && t.id === id);
       if (idx < 0) {
         return res.status(404).json({ ok: false, error: "not_found" });
       }
-      if (list[idx].status === "completed" && pin !== adminPin) {
+      if (pin !== adminPin) {
         return res.status(403).json({
           ok: false,
           error: "locked",
-          message: "종료된 기록 삭제는 관리자 비밀번호가 필요합니다.",
+          message: "경기 기록 삭제는 관리자 비밀번호가 필요합니다.",
         });
       }
       list.splice(idx, 1);
